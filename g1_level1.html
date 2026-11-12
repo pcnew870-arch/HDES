@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="stting_mc.js"></script>
+<script src="reminders.js"></script>
+<link rel="stylesheet" href="m_c.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قالب الدرس</title>
+<link rel="stylesheet" href="losson_code/losson.css">
+</head>
+<body>
+
+<!-- 🟢 الشريط العلوي -->
+<div class="top-frame">
+  <div class="lesson-name" id="lessonName">—</div>
+  <button class="exit-btn" id="exitBtn">&gt;</button>
+</div>
+
+<!-- 📄 محتوى الصفحة -->
+<div class="page-wrapper">
+  <div class="content-wrapper">
+    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <div class="text-box">
+      <div class="page-number" id="pageNumber">صفحة 1</div>
+      <p class="slide-text" id="slideText">—</p>
+
+      <!-- 🔊 زر الاستماع -->
+      <button class="listen-btn" id="listenBtn" type="button">
+        <span class="listen-icon">🔊</span>
+        <span class="listen-label">اسمع</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ✅ نص متغير حسب الصفحة -->
+  <div class="final-message" id="finalMessage"></div>
+</div>
+
+<!-- 🎛️ أزرار التنقل -->
+<div class="fixed-actions">
+  <button class="nav-btn prev" id="prevBtn">→ السابق</button>
+  <button class="nav-btn next" id="nextBtn">التالي ←</button>
+</div>
+
+<div class="bottom-frame"></div>
+
+<!-- 🎉 طبقة الفوز -->
+<div class="win-overlay" id="winOverlay">
+  <div class="win-rings"></div>
+  <div class="win-rings delay"></div>
+  <div class="win-icon">🏆</div>
+  <div class="win-text">أحسنت!</div>
+</div>
+
+<!-- 🎧 عنصر صوت الصفحة -->
+<audio id="slideAudio" preload="auto"></audio>
+
+<!-- 🔊 صوت الأزرار — رابط الملف هنا 👇 -->
+<audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
+
+<!-- ⚙️ الإعدادات (CONFIG) -->
+<script>
+const CONFIG = {
+  lessonName: "الحديث الأول _فضل الصيام",
+  lessonId: "lesson1",
+  stageNumber: 1,
+
+  exitUrl: "stages.html",
+  exitConfirmMessage: "هل تريد الخروج من الدرس؟",
+
+  finishButtonText: "✅ انتهى الدرس",
+  finishRedirectUrl: "stages.html",
+
+  winText: "أحسنت! 🎉",
+  winDuration: 2000,
+
+  lessonsStagesKey: "lessons_stages_count",
+  solvedListKey:    "solved_lessons_list",
+
+  slides: [
+    {
+      id: 1,
+      image: "photo/d.png",
+      text: "قال النبيﷺ :في الجنة ثمانية أبواب ",
+      audio: "sound/page1.mp3",
+      footer: " "
+    },
+    {
+      id: 2,
+      image: "photo/d1.png",
+      text: "فيها باب يسمى الريان",
+      audio: "sound/buttem.mp3",
+      footer: ""
+    },
+    {
+      id: 3,
+      image: "photo/f1_1.png",
+      text: "لا يدخله إلا الصائمون ",
+      audio: "sound/page3.mp3",
+      footer: "سهل بن سعد الساعدي :صحيح البخاري...روايه من الصحاب"
+    },
+    {
+      id: 4,
+      image: "photo/f1_1.png",
+      text: "قال النبي ﷺ:<<في الجنة ثمانية أبواب فيها باب يسمى الريان لا يدخله إلا الصائمون >>",
+      audio: "sound/page3.mp3",
+      footer: "شرح بسيط:انه في الجنة ثمانية أبواب وفيها باب يسمى الريان هذا الباب يدخل منه الصائمون "
+    }
+  ]
+};
+</script>
+
+<!-- 🚀 سكربت الدرس -->
+<script src="losson_code/losson.js"></script>
+
+<!-- 🔊 سكربت صوت الأزرار (جميع الأزرار ما عدا اسمع) -->
+<script>
+(function () {
+  function initButtonSound() {
+    const clickSound = document.getElementById('clickSound');
+    const listenBtn  = document.getElementById('listenBtn');
+
+    if (!clickSound) {
+      console.warn('⚠️ عنصر clickSound غير موجود');
+      return;
+    }
+
+    // مستمع عام يلتقط أي ضغطة زر في الصفحة (حتى الأزرار المضافة ديناميكيًا)
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;                   // ليس زرًا
+      if (btn === listenBtn || btn.id === 'listenBtn') return; // استثناء "اسمع"
+
+      try {
+        clickSound.pause();
+        clickSound.currentTime = 0;
+        const p = clickSound.play();
+        if (p && p.catch) {
+          p.catch(function (err) {
+            console.warn('تعذر تشغيل صوت الزر:', err);
+          });
+        }
+      } catch (err) {
+        console.warn('خطأ في تشغيل الصوت:', err);
+      }
+    }, true); // useCapture لضمان الالتقاط قبل أي معالج آخر
+  }
+
+  // انتظر تحميل الصفحة بالكامل (بعد تهيئة losson.js)
+  if (document.readyState === 'complete') {
+    initButtonSound();
+  } else {
+    window.addEventListener('load', initButtonSound);
+  }
+})();
+</script>
+
+</body>
+</html>

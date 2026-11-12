@@ -1,0 +1,353 @@
+/* ============================================================
+   🎨 الأنماط (CSS) — المرحلة الثالثة (اختيار من متعدد)
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+:root {
+  --bg-page: #f0e8d8;
+  --text-color: #3d3d3d;
+
+  --frame-color: #2e7d32;
+  --frame-height: 50px;
+  --frame-text: #ffffff;
+  --exit-text: #cccccc;
+
+  --item-bg: #1b5e20;
+  --item-text: #ffffff;
+
+  --label-color: #1b3a1f;
+
+  --reset-bg: #c62828;
+  --reset-text: #ffffff;
+
+  --option-bg: #ffffff;
+  --option-border: #c9c2b5;
+  --option-hover: #f1f8e9;
+  --option-correct: #a5d6a7;
+  --option-wrong: #ef9a9a;
+}
+
+html, body { height: 100%; }
+body {
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-color);
+  padding-bottom: 120px;
+}
+
+/* 🟢 الشريط العلوي */
+.top-frame {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--frame-height);
+  background: var(--frame-color);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; z-index: 999;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+.lesson-name { font-size: 1.0667rem; font-weight: 700; color: var(--frame-text); }
+
+.exit-btn {
+  width: 38px; height: 38px; padding: 0;
+  background: transparent; color: var(--exit-text);
+  border: 2px solid var(--exit-text); border-radius: 50%;
+  font-size: 1.4667rem; font-weight: 900; line-height: 1;
+  cursor: pointer; transition: 0.25s;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Arial, sans-serif;
+}
+.exit-btn:hover {
+  color: #ffffff; border-color: #ffffff;
+  background: rgba(255,255,255,0.15);
+}
+
+.bottom-frame {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--frame-height); background: var(--frame-color);
+  z-index: 999; box-shadow: 0 -3px 10px rgba(0,0,0,0.15);
+}
+
+/* 🎛️ الأزرار الثابتة */
+.fixed-actions {
+  position: fixed; bottom: var(--frame-height); left: 0; right: 0;
+  background: var(--bg-page); padding: 12px 22px;
+  display: flex; justify-content: center; gap: 14px;
+  z-index: 998; border-top: 1px solid #d0c8b8;
+}
+
+.nav-btn {
+  flex: 1; max-width: 320px; padding: 12px 20px;
+  border: 1.5px solid #c9c2b5; border-radius: 8px;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+  transition: 0.25s; background: #fff; color: #4a4a4a;
+}
+
+.nav-btn.reset {
+  background: var(--reset-bg); color: var(--reset-text);
+  border-color: var(--reset-bg);
+}
+.nav-btn.reset:hover { opacity: 0.9; }
+
+/* 📄 محتوى الصفحة */
+.page-wrapper {
+  padding: calc(var(--frame-height) + 20px) 20px 20px;
+  display: flex; justify-content: center;
+}
+.content-wrapper {
+  width: 100%; max-width: 780px;
+  animation: fadeIn 0.45s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 📊 شريط التقدم */
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: #e0d8c8;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #66bb6a, #2e7d32);
+  width: 0%;
+  transition: width 0.4s ease;
+  border-radius: 10px;
+}
+.progress-text {
+  text-align: center;
+  font-size: 0.9333rem;
+  font-weight: 700;
+  color: var(--label-color);
+  margin-bottom: 20px;
+}
+
+/* ❓ صندوق السؤال */
+.question-box {
+  background: #fff8e1;
+  border-right: 5px solid var(--frame-color);
+  border-radius: 10px;
+  padding: 20px 22px;
+  font-size: 1.3333rem;
+  font-weight: 800;
+  color: var(--label-color);
+  margin-bottom: 22px;
+  text-align: right;
+  line-height: 1.5;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+}
+
+/* 🎯 قائمة الخيارات */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-btn {
+  background: var(--option-bg);
+  border: 2px solid var(--option-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  font-size: 1.1333rem;
+  font-weight: 700;
+  color: var(--label-color);
+  text-align: right;
+  cursor: pointer;
+  transition: 0.2s;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.option-btn::before {
+  content: attr(data-letter);
+  width: 32px;
+  height: 32px;
+  background: var(--frame-color);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.option-btn:hover:not(.disabled) {
+  background: var(--option-hover);
+  border-color: var(--frame-color);
+  transform: translateX(-4px);
+}
+
+.option-btn:active:not(.disabled) {
+  transform: scale(0.98);
+}
+
+/* ✅ الإجابة الصحيحة */
+.option-btn.correct {
+  background: var(--option-correct);
+  border-color: #2e7d32;
+  color: #1b3a1f;
+  animation: correctPulse 0.5s ease;
+}
+.option-btn.correct::before { background: #2e7d32; }
+
+@keyframes correctPulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* ❌ الإجابة الخاطئة */
+.option-btn.wrong {
+  background: var(--option-wrong);
+  border-color: #c62828;
+  color: #7f0000;
+  animation: shake 0.4s ease;
+}
+.option-btn.wrong::before { background: #c62828; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* 🚫 تعطيل الخيارات بعد الإجابة */
+.option-btn.disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* 📢 رسالة النتيجة */
+.result-msg {
+  text-align: center;
+  font-size: 1.0667rem;
+  font-weight: 700;
+  margin-top: 20px;
+  min-height: 24px;
+  color: var(--item-bg);
+}
+.result-msg.error { color: #c62828; }
+
+/* 🎉 شاشة الفوز */
+.win-overlay {
+  position: fixed; inset: 0;
+  background: rgba(20, 40, 20, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  z-index: 9999;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.win-overlay.show { opacity: 1; pointer-events: auto; }
+
+.win-icon {
+  font-size: 6.6667rem; line-height: 1;
+  color: #ffd54f;
+  text-shadow: 0 0 20px rgba(255,213,79,0.8), 0 0 40px rgba(255,213,79,0.5);
+  transform: scale(0) rotate(-180deg);
+  animation: winPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes winPop {
+  0%   { transform: scale(0) rotate(-180deg); }
+  60%  { transform: scale(1.25) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.win-text {
+  margin-top: 24px;
+  font-size: 2.2667rem; font-weight: 900;
+  color: #ffffff; letter-spacing: 1px;
+  text-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  opacity: 0; transform: translateY(20px);
+  animation: winTextIn 0.6s ease 0.35s forwards;
+}
+@keyframes winTextIn { to { opacity: 1; transform: translateY(0); } }
+
+.win-rings {
+  position: absolute;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 213, 79, 0.6);
+  animation: ringExpand 1.4s ease-out infinite;
+  pointer-events: none;
+}
+.win-rings.delay { animation-delay: 0.4s; }
+@keyframes ringExpand {
+  0%   { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.confetti {
+  position: absolute;
+  width: 10px; height: 16px;
+  top: -20px;
+  opacity: 0.95;
+  animation: confettiFall linear forwards;
+  pointer-events: none;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.4; }
+}
+
+/* 💀 شاشة الخسارة */
+.lose-overlay {
+  position: fixed; inset: 0;
+  background: rgba(80, 20, 20, 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  z-index: 9999;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.lose-overlay.show { opacity: 1; pointer-events: auto; }
+
+.lose-icon {
+  font-size: 6.6667rem; line-height: 1;
+  animation: losePop 0.5s ease forwards;
+}
+@keyframes losePop {
+  0%   { transform: scale(0); }
+  60%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.lose-text {
+  margin-top: 24px;
+  font-size: 2.2667rem; font-weight: 900;
+  color: #ffffff; letter-spacing: 1px;
+  text-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  opacity: 0; transform: translateY(20px);
+  animation: winTextIn 0.6s ease 0.35s forwards;
+}
+
+/* 📱 الجوال */
+@media (max-width: 480px) {
+  .question-box { font-size: 1.0667rem; padding: 14px 16px; min-height: 70px; }
+  .option-btn { font-size: 0.9333rem; padding: 12px 14px; }
+  .option-btn::before { width: 26px; height: 26px; font-size: 0.8667rem; }
+  .win-icon, .lose-icon { font-size: 5.2rem; }
+  .win-text, .lose-text { font-size: 1.7333rem; }
+}

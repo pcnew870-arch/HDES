@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإعدادات</title>
+<script src="stting_mc.js"></script>
+<script src="reminders.js"></script>
+<link rel="stylesheet" href="m_c.css">
+
+<script>
+try {
+  if (localStorage.getItem('app_theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+} catch (error) {
+  console.warn('تعذر تحميل المظهر المحفوظ:', error);
+}
+</script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+:root {
+  --bg-page: #f0e8d8;
+  --text-color: #3d3d3d;
+  --frame-color: #2e7d32;
+  --frame-height: 50px;
+  --frame-text: #ffffff;
+  --exit-text: #cccccc;
+  --item-bg: #1b5e20;
+  --label-color: #1b3a1f;
+  --reset-bg: #c62828;
+  --card-bg: #ffffff;
+  --card-border: #e0d8c8;
+  --card-shadow: rgba(0,0,0,0.06);
+  --desc-color: #666666;
+  --btn-cancel-bg: #f0f0f0;
+  --btn-cancel-text: #4a4a4a;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #121a16;
+  --text-color: #edf4ef;
+  --frame-color: #205536;
+  --label-color: #e5f1e8;
+  --reset-bg: #c62828;
+  --card-bg: #202b24;
+  --card-border: #394b3f;
+  --card-shadow: rgba(0,0,0,0.4);
+  --desc-color: #b7c5bb;
+  --btn-cancel-bg: #35463a;
+  --btn-cancel-text: #ffffff;
+}
+
+html, body { height: 100%; }
+body {
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-color);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.top-frame {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--frame-height);
+  background: var(--frame-color);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; z-index: 999;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+.lesson-name { font-size: 1.05rem; font-weight: 700; color: var(--frame-text); }
+
+.exit-btn {
+  width: 38px; height: 38px; padding: 0;
+  background: transparent; color: var(--exit-text);
+  border: 2px solid var(--exit-text); border-radius: 50%;
+  font-size: 1.4rem; font-weight: 900; line-height: 1;
+  cursor: pointer; transition: 0.25s;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Arial, sans-serif;
+}
+.exit-btn:hover {
+  color: #ffffff; border-color: #ffffff;
+  background: rgba(255,255,255,0.15);
+}
+
+.bottom-frame {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--frame-height); background: var(--frame-color);
+  z-index: 999; box-shadow: 0 -3px 10px rgba(0,0,0,0.15);
+}
+
+.page-wrapper {
+  padding: calc(var(--frame-height) + 24px) 20px calc(var(--frame-height) + 30px);
+  display: flex; justify-content: center;
+}
+.content-wrapper {
+  width: 100%; max-width: 620px;
+  animation: fadeIn 0.45s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.setting-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 10px var(--card-shadow);
+}
+
+.setting-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--label-color);
+  margin-bottom: 6px;
+}
+
+.setting-desc {
+  font-size: 0.9rem;
+  color: var(--desc-color);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.theme-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.font-size-select {
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.font-size-select:focus-visible {
+  outline: 3px solid #66bb6a;
+  outline-offset: 2px;
+}
+
+/* ===== تصميم جديد لقسم التذكيرات ===== */
+.reminder-list {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.reminder-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 44px;
+  align-items: end;
+  gap: 12px;
+  padding: 18px 16px 16px;
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 8px var(--card-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reminder-item:hover {
+  border-color: #66bb6a;
+  box-shadow: 0 4px 14px rgba(46, 125, 50, 0.15);
+}
+
+.reminder-item::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: 0;
+  width: 4px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(180deg, #43a047, #2e7d32);
+}
+
+.reminder-index {
+  position: absolute;
+  top: -10px;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #43a047, #2e7d32);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(46, 125, 50, 0.3);
+}
+
+.reminder-field {
+  display: grid;
+  gap: 6px;
+  color: var(--label-color);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.reminder-field > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0.85;
+}
+
+.reminder-field input,
+.reminder-field textarea,
+.suggestion-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--bg-page);
+  color: var(--text-color);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.reminder-field input[type="time"] {
+  text-align: center;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #2e7d32;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .reminder-field input[type="time"] {
+  color: #81c784;
+}
+
+.reminder-field textarea {
+  min-height: 48px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.reminder-field input:focus-visible,
+.reminder-field textarea:focus-visible,
+.suggestion-input:focus-visible {
+  outline: none;
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.25);
+  background: var(--card-bg);
+}
+
+.remove-reminder-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #f3c6c3;
+  border-radius: 12px;
+  background: #fde8e7;
+  color: #a51f1b;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  align-self: end;
+}
+
+.remove-reminder-btn:hover {
+  background: #f8d2cf;
+  border-color: #e57373;
+  transform: scale(1.06);
+  box-shadow: 0 4px 10px rgba(165, 31, 27, 0.2);
+}
+
+.remove-reminder-btn:active {
+  transform: scale(0.95);
+}
+
+html[data-theme="dark"] .remove-reminder-btn {
+  background: #4a2525;
+  border-color: #754949;
+  color: #ff8a80;
+}
+
+html[data-theme="dark"] .remove-reminder-btn:hover {
+  background: #5d2e2e;
+}
+
+/* حالة فارغة */
+.reminder-empty {
+  text-align: center;
+  padding: 32px 16px;
+  border: 2px dashed var(--card-border);
+  border-radius: 14px;
+  color: var(--desc-color);
+  font-size: 0.9rem;
+}
+
+.reminder-empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+/* أزرار إجراءات التذكيرات */
+.reminders-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.reminders-actions .setting-action-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  padding: 12px 10px;
+}
+
+.setting-action-btn.secondary {
+  background: transparent;
+  color: #2e7d32;
+  border: 1.5px solid #2e7d32;
+}
+
+.setting-action-btn.secondary:hover {
+  background: rgba(46, 125, 50, 0.08);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.15);
+}
+
+html[data-theme="dark"] .setting-action-btn.secondary {
+  color: #81c784;
+  border-color: #81c784;
+}
+
+html[data-theme="dark"] .setting-action-btn.secondary:hover {
+  background: rgba(129, 199, 132, 0.1);
+}
+/* ===== نهاية تصميم التذكيرات ===== */
+
+.setting-action-btn,
+.remove-reminder-btn,
+.send-suggestion-btn {
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.setting-action-btn {
+  padding: 12px 16px;
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+.setting-action-btn:hover,
+.send-suggestion-btn:hover {
+  background: #1b5e20;
+  box-shadow: 0 4px 12px rgba(27, 94, 32, 0.24);
+  transform: translateY(-1px);
+}
+
+.setting-status {
+  margin-top: 10px;
+  color: var(--desc-color);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.setting-status.error {
+  color: #c62828;
+}
+
+/* ===== تصميم مربع الاقتراح ===== */
+.suggestion-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 24px 22px;
+  border: 1.5px solid var(--card-border);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(46, 125, 50, 0.10), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(102, 187, 106, 0.12), transparent 50%),
+    var(--card-bg);
+}
+
+.suggestion-card::before {
+  content: "💡";
+  position: absolute;
+  top: -18px;
+  left: -18px;
+  font-size: 6rem;
+  opacity: 0.06;
+  pointer-events: none;
+  transform: rotate(-12deg);
+}
+
+.suggestion-card .setting-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+}
+
+.suggestion-card .setting-desc {
+  margin-bottom: 14px;
+}
+
+.suggestion-input {
+  min-height: 120px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--card-border);
+  background: rgba(255,255,255,0.55);
+  padding: 14px 16px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+html[data-theme="dark"] .suggestion-input {
+  background: rgba(0,0,0,0.2);
+}
+
+.suggestion-input::placeholder {
+  color: var(--desc-color);
+  opacity: 0.8;
+}
+
+.suggestion-input:focus-visible {
+  outline: none;
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 4px rgba(102, 187, 106, 0.25);
+  background: var(--card-bg);
+}
+
+.send-suggestion-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: linear-gradient(135deg, #43a047, #2e7d32);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(46, 125, 50, 0.28);
+}
+
+.send-suggestion-btn:hover {
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  box-shadow: 0 9px 22px rgba(46, 125, 50, 0.38);
+  transform: translateY(-2px);
+}
+
+.send-suggestion-btn:active {
+  transform: scale(0.98);
+}
+
+.suggestion-card .setting-status {
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(46, 125, 50, 0.08);
+  margin-top: 14px;
+}
+
+html[data-theme="dark"] .suggestion-card .setting-status {
+  background: rgba(255,255,255,0.05);
+}
+
+.suggestion-card .setting-status.error {
+  background: rgba(198, 40, 40, 0.1);
+}
+/* ===== نهاية تصميم مربع الاقتراح ===== */
+
+.theme-toggle {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: 0 0 auto;
+}
+
+.theme-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.theme-toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: #8b918c;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.theme-toggle-track::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.theme-toggle input:checked + .theme-toggle-track {
+  background: #2e7d32;
+}
+
+.theme-toggle input:checked + .theme-toggle-track::before {
+  transform: translateX(22px);
+}
+
+.theme-toggle input:focus-visible + .theme-toggle-track {
+  outline: 3px solid #66bb6a;
+  outline-offset: 3px;
+}
+
+.setting-card.danger {
+  border-color: #ef9a9a;
+  background: #fff5f5;
+}
+
+html[data-theme="dark"] .setting-card.danger {
+  border-color: #754949;
+  background: #352727;
+}
+
+/* ===== صف زر إعادة اللعبة ===== */
+.danger-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.danger-setting-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.danger-setting-text .setting-title {
+  margin-bottom: 4px;
+}
+
+.danger-setting-text .setting-desc {
+  margin-bottom: 0;
+}
+
+.danger-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #d84b4b, #a91f1f);
+  color: #ffffff;
+  border: 1px solid rgba(125, 20, 20, 0.18);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  font-family: inherit;
+  box-shadow: 0 5px 14px rgba(169, 31, 31, 0.2);
+  white-space: nowrap;
+}
+.danger-btn:hover {
+  filter: brightness(0.94);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(169, 31, 31, 0.3);
+}
+.danger-btn:active { transform: scale(0.98); }
+.danger-btn:focus-visible,
+.setting-action-btn:focus-visible,
+.remove-reminder-btn:focus-visible,
+.send-suggestion-btn:focus-visible {
+  outline: 3px solid #66bb6a;
+  outline-offset: 3px;
+}
+
+.result-msg {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 15px;
+  min-height: 24px;
+  color: var(--item-bg);
+}
+.result-msg.error { color: #c62828; }
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  padding: 20px;
+}
+.confirm-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.confirm-box {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 28px 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+  transform: scale(0.9);
+  transition: transform 0.25s ease;
+  color: var(--text-color);
+}
+.confirm-overlay.show .confirm-box { transform: scale(1); }
+
+.confirm-icon { font-size: 3rem; margin-bottom: 10px; }
+
+.confirm-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--label-color);
+  margin-bottom: 8px;
+}
+
+.confirm-desc {
+  font-size: 0.95rem;
+  color: var(--desc-color);
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+
+.confirm-actions { display: flex; gap: 10px; }
+
+.confirm-btn {
+  flex: 1;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+  font-family: inherit;
+  border: none;
+}
+
+.confirm-btn.cancel {
+  background: var(--btn-cancel-bg);
+  color: var(--btn-cancel-text);
+}
+.confirm-btn.cancel:hover { filter: brightness(0.92); }
+
+.confirm-btn.confirm {
+  background: var(--reset-bg);
+  color: #ffffff;
+}
+.confirm-btn.confirm:hover { background: #b71c1c; }
+
+@media (max-width: 480px) {
+  .setting-card { padding: 16px; }
+  .setting-title { font-size: 1.05rem; }
+  .confirm-box { padding: 22px 18px; }
+  .confirm-title { font-size: 1.15rem; }
+
+  /* استجابة التذكيرات للجوال */
+  .reminder-item {
+    grid-template-columns: 1fr 44px;
+    grid-template-rows: auto auto;
+    gap: 10px;
+    padding: 14px;
+  }
+  .reminder-item::before { display: none; }
+  .reminder-field:first-of-type { grid-column: 1; grid-row: 1; }
+  .reminder-field.message { grid-column: 1; grid-row: 2; }
+  .remove-reminder-btn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .reminders-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .danger-setting-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .danger-btn {
+    width: 100%;
+    font-size: 0.9rem;
+    padding: 12px;
+  }
+  .suggestion-card { padding: 18px 16px; }
+  .send-suggestion-btn { font-size: 0.92rem; padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 🟢 الشريط العلوي -->
+<div class="top-frame">
+  <div class="lesson-name">⚙️ الإعدادات</div>
+  <button class="exit-btn" id="exitBtn">&gt;</button>
+</div>
+
+<!-- 📄 محتوى الصفحة -->
+<div class="page-wrapper">
+  <div class="content-wrapper">
+
+    <div class="setting-card">
+      <div class="setting-title">🌗 مظهر التطبيق</div>
+      <div class="theme-setting-row">
+        <div class="setting-desc" style="margin-bottom: 0">التبديل بين المظهر الفاتح والداكن في جميع الصفحات.</div>
+        <label class="theme-toggle" aria-label="تفعيل الوضع الداكن">
+          <input type="checkbox" id="themeToggle" role="switch" aria-label="الوضع الداكن">
+          <span class="theme-toggle-track"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">🔠 حجم الخط</div>
+      <div class="theme-setting-row">
+        <div class="setting-desc" style="margin-bottom: 0">اختر حجم النص الذي يناسبك في جميع الصفحات.</div>
+        <select class="font-size-select" id="fontSizeSelect" aria-label="حجم الخط">
+          <option value="small">صغير</option>
+          <option value="medium">متوسط</option>
+          <option value="large">كبير</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">🔔 تذكيرات التطبيق</div>
+      <div class="setting-desc">يُضبط تذكير يومي افتراضياً عند 9 صباحاً بالنص «هل تريد حفظ حديث جديد؟». تُحفظ التذكيرات تلقائياً على هذا الجهاز، وفي تطبيق Android تعمل حتى عند إغلاق التطبيق.</div>
+      <div class="reminder-list" id="reminderList"></div>
+      <div class="reminders-actions">
+        <button class="setting-action-btn" type="button" id="addReminderBtn">＋ إضافة تذكير</button>
+        <button class="setting-action-btn secondary" type="button" id="enableNotificationsBtn">🔔 السماح بالإشعارات</button>
+      </div>
+      <div class="setting-status" id="reminderSaveStatus" role="status" aria-live="polite"></div>
+      <div class="setting-status" id="reminderStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- 💡 مربع الاقتراح -->
+    <div class="setting-card suggestion-card">
+      <div class="setting-title">اقتراح لتحسين التطبيق💡 أو مشكلة واجهتك</div>
+      <textarea class="suggestion-input" id="suggestionInput" maxlength="2000" placeholder="اكتب اقتراحك هنا... شاركنا أفكارك لتطوير التطبيق ✨" aria-label="اقتراح لتحسين التطبيق"></textarea>
+      <button class="send-suggestion-btn" id="sendSuggestionBtn" type="button">✉️ إرسال الاقتراح بالبريد</button>
+    </div>
+
+    <!-- 🔄 زر إعادة اللعبة -->
+    <div class="setting-card danger">
+      <div class="danger-setting-row">
+        <div class="danger-setting-text">
+          <div class="setting-title">🔄 إعادة اللعبة</div>
+          <div class="setting-desc">سيتم حذف كل تقدمك والبدء من جديد — لا يمكن التراجع!</div>
+        </div>
+        <button class="danger-btn" id="resetGameBtn"><span aria-hidden="true">🗑️</span><span>مسح البيانات</span></button>
+      </div>
+    </div>
+
+    <div class="result-msg" id="resultMsg"></div>
+  </div>
+</div>
+
+<div class="bottom-frame"></div>
+
+<!-- 💬 نافذة التأكيد -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <div class="confirm-title">هل أنت متأكد؟</div>
+    <div class="confirm-desc">سيتم حذف كل تقدمك في اللعبة نهائياً.</div>
+    <div class="confirm-actions">
+      <button class="confirm-btn cancel" id="cancelReset">إلغاء</button>
+      <button class="confirm-btn confirm" id="confirmReset">نعم، أعد اللعبة</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔊 صوت الأزرار -->
+<audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
+
+<script>
+(function() {
+  const CONFIG = {
+    exitUrl: "index.html",
+    exitConfirmMessage: "هل تريد الخروج؟",
+    exercisesStagesKey: "exercises_stages_count",
+    solvedListKey: "solved_exercises_list"
+  };
+
+  const exitBtn        = document.getElementById('exitBtn');
+  const resultMsg      = document.getElementById('resultMsg');
+  const resetGameBtn   = document.getElementById('resetGameBtn');
+  const confirmOverlay = document.getElementById('confirmOverlay');
+  const cancelReset    = document.getElementById('cancelReset');
+  const confirmReset   = document.getElementById('confirmReset');
+  const clickSound     = document.getElementById('clickSound');
+  const themeToggle    = document.getElementById('themeToggle');
+  const fontSizeSelect = document.getElementById('fontSizeSelect');
+  const reminderList = document.getElementById('reminderList');
+  const reminderSaveStatus = document.getElementById('reminderSaveStatus');
+  const reminderStatus = document.getElementById('reminderStatus');
+  const enableNotificationsBtn = document.getElementById('enableNotificationsBtn');
+  const suggestionInput = document.getElementById('suggestionInput');
+  const suggestionStatus = document.getElementById('suggestionStatus');
+  let reminderSaveTimeout = 0;
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    themeToggle.checked = isDark;
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }
+
+  applyTheme(localStorage.getItem('app_theme') || 'light');
+  themeToggle.addEventListener('change', () => {
+    const theme = themeToggle.checked ? 'dark' : 'light';
+    localStorage.setItem('app_theme', theme);
+    applyTheme(theme);
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'app_theme') {
+      applyTheme(event.newValue || 'light');
+    }
+    if (event.key === 'app_font_size') {
+      applyFontSize(event.newValue || 'medium');
+    }
+  });
+
+  function applyFontSize(size) {
+    const validSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium';
+    window.applyAppFontSize(validSize);
+    fontSizeSelect.value = validSize;
+  }
+
+  applyFontSize(localStorage.getItem('app_font_size') || 'medium');
+  fontSizeSelect.addEventListener('change', () => {
+    localStorage.setItem('app_font_size', fontSizeSelect.value);
+    applyFontSize(fontSizeSelect.value);
+  });
+
+  const REMINDERS_KEY = 'app_reminders';
+  const DEFAULT_REMINDER = {
+    id: 'morning-reminder',
+    time: '09:00',
+    message: 'هل تريد حفظ حديث جديد؟'
+  };
+  const LEGACY_DEFAULT_REMINDER = {
+    id: 'morning-reminder',
+    time: '07:00',
+    message: 'حان وقت التعلم! افتح التطبيق وابدأ.'
+  };
+  let migratedDefaultReminder = false;
+
+  function loadReminders() {
+    const saved = localStorage.getItem(REMINDERS_KEY);
+    if (saved === null) {
+      return [{ ...DEFAULT_REMINDER }];
+    }
+
+    try {
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) throw new Error('صيغة التذكيرات غير صحيحة');
+      return parsed.filter(item =>
+        item && typeof item.id === 'string' &&
+        typeof item.time === 'string' &&
+        typeof item.message === 'string'
+      ).map(item => {
+        if (item.id === LEGACY_DEFAULT_REMINDER.id &&
+            item.time === LEGACY_DEFAULT_REMINDER.time &&
+            item.message === LEGACY_DEFAULT_REMINDER.message) {
+          migratedDefaultReminder = true;
+          return { ...DEFAULT_REMINDER };
+        }
+        return item;
+      });
+    } catch (error) {
+      console.warn('تعذر قراءة التذكيرات المحفوظة:', error);
+      reminderSaveStatus.textContent = 'تعذر تحميل التذكيرات المحفوظة. أضف تذكيراً جديداً.';
+      reminderSaveStatus.classList.add('error');
+      return [];
+    }
+  }
+
+  function saveReminders() {
+    window.clearTimeout(reminderSaveTimeout);
+    localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders));
+    reminderSaveStatus.textContent = 'تم حفظ التذكيرات على هذا الجهاز.';
+    reminderSaveStatus.classList.remove('error');
+    if (window.AndroidNotifications) {
+      try {
+        const result = window.AndroidNotifications.saveReminders(JSON.stringify(reminders));
+        if (result !== 'saved') {
+          reminderSaveStatus.textContent = 'تعذر حفظ الإشعارات على الجهاز. حاول مرة أخرى.';
+          reminderSaveStatus.classList.add('error');
+        }
+      } catch (error) {
+        console.error('تعذر جدولة الإشعارات على Android:', error);
+        reminderSaveStatus.textContent = 'تعذر حفظ الإشعارات على الجهاز.';
+        reminderSaveStatus.classList.add('error');
+      }
+    }
+  }
+
+  function renderReminders() {
+    reminderList.replaceChildren();
+
+    // حالة فارغة
+    if (reminders.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'reminder-empty';
+
+      const icon = document.createElement('div');
+      icon.className = 'reminder-empty-icon';
+      icon.textContent = '🔕';
+
+      const title = document.createElement('div');
+      title.textContent = 'لا توجد تذكيرات حالياً';
+
+      const hint = document.createElement('div');
+      hint.style.fontSize = '0.82rem';
+      hint.style.marginTop = '6px';
+      hint.style.opacity = '0.8';
+      hint.textContent = 'أضف تذكيراً جديداً للبدء';
+
+      empty.append(icon, title, hint);
+      reminderList.appendChild(empty);
+      return;
+    }
+
+    reminders.forEach((reminder, index) => {
+      const row = document.createElement('div');
+      row.className = 'reminder-item';
+
+      // رقم تسلسلي
+      const indexBadge = document.createElement('div');
+      indexBadge.className = 'reminder-index';
+      indexBadge.textContent = index + 1;
+      row.appendChild(indexBadge);
+
+      // حقل الوقت
+      const timeLabel = document.createElement('label');
+      timeLabel.className = 'reminder-field';
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = '⏰ الوقت';
+      const timeInput = document.createElement('input');
+      timeInput.type = 'time';
+      timeInput.value = reminder.time;
+      timeInput.setAttribute('aria-label', `وقت التذكير ${index + 1}`);
+      timeInput.addEventListener('change', () => {
+        reminders[index].time = timeInput.value;
+        saveReminders();
+      });
+      timeLabel.append(timeSpan, timeInput);
+
+      // حقل النص
+      const messageLabel = document.createElement('label');
+      messageLabel.className = 'reminder-field message';
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = '💬 نص التذكير';
+      const messageInput = document.createElement('textarea');
+      messageInput.value = reminder.message;
+      messageInput.maxLength = 200;
+      messageInput.placeholder = 'اكتب نص التذكير...';
+      messageInput.setAttribute('aria-label', `نص التذكير ${index + 1}`);
+      messageInput.addEventListener('input', () => {
+        reminders[index].message = messageInput.value;
+        reminderSaveStatus.textContent = 'جارٍ حفظ التذكير...';
+        reminderSaveTimeout = window.setTimeout(saveReminders, 500);
+      });
+      messageInput.addEventListener('change', saveReminders);
+      messageLabel.append(msgSpan, messageInput);
+
+      // زر الحذف
+      const removeButton = document.createElement('button');
+      removeButton.className = 'remove-reminder-btn';
+      removeButton.type = 'button';
+      removeButton.textContent = '🗑️';
+      removeButton.title = 'حذف التذكير';
+      removeButton.setAttribute('aria-label', `حذف التذكير ${index + 1}`);
+      removeButton.addEventListener('click', () => {
+        reminders.splice(index, 1);
+        saveReminders();
+        renderReminders();
+      });
+
+      row.append(timeLabel, messageLabel, removeButton);
+      reminderList.appendChild(row);
+    });
+  }
+
+  let reminders = loadReminders();
+  renderReminders();
+  if (localStorage.getItem(REMINDERS_KEY) === null || migratedDefaultReminder) saveReminders();
+
+  document.getElementById('addReminderBtn').addEventListener('click', () => {
+    reminders.push({
+      id: `reminder-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      time: '09:00',
+      message: ''
+    });
+    saveReminders();
+    renderReminders();
+    const lastItem = reminderList.lastElementChild;
+    if (lastItem && lastItem.querySelector('textarea')) {
+      lastItem.querySelector('textarea').focus();
+    }
+  });
+
+  function updateNotificationStatus() {
+    if (window.AndroidNotifications) {
+      try {
+        const status = window.AndroidNotifications.getNotificationStatus();
+        const messages = {
+          granted: 'الإشعارات المحلية مفعّلة، وستعمل حتى عند إغلاق التطبيق.',
+          notification_permission: 'اسمح للتطبيق بإرسال الإشعارات من نافذة أذونات Android.',
+          exact_alarm_permission: 'فعّل «المنبهات والتذكيرات» من إعدادات Android لضمان وصول الإشعار في موعده.'
+        };
+        reminderStatus.textContent = messages[status] || 'تحقق من أذونات الإشعارات والمنبهات في إعدادات Android.';
+        reminderStatus.classList.toggle('error', status !== 'granted');
+      } catch (error) {
+        console.error('تعذر التحقق من أذونات Android:', error);
+        reminderStatus.textContent = 'تعذر التحقق من أذونات الإشعارات في Android.';
+        reminderStatus.classList.add('error');
+      }
+      return;
+    }
+    if (!('Notification' in window)) {
+      reminderStatus.textContent = 'إشعارات Android المجدولة تحتاج إلى تثبيت تطبيق Android.';
+      reminderStatus.classList.add('error');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      reminderStatus.textContent = 'إشعارات المتصفح مفعّلة أثناء تشغيل التطبيق.';
+      reminderStatus.classList.remove('error');
+    } else if (Notification.permission === 'denied') {
+      reminderStatus.textContent = 'الإشعارات محظورة من المتصفح. استخدم تطبيق Android للإشعارات المجدولة.';
+      reminderStatus.classList.add('error');
+    } else {
+      reminderStatus.textContent = 'في المتصفح، الإشعارات لا تعمل بعد إغلاق التطبيق. ثبّت تطبيق Android للتنبيهات المحلية.';
+      reminderStatus.classList.remove('error');
+    }
+  }
+
+  updateNotificationStatus();
+  window.addEventListener('native-notification-permission-change', updateNotificationStatus);
+  enableNotificationsBtn.addEventListener('click', async () => {
+    if (window.AndroidNotifications) {
+      try {
+        window.AndroidNotifications.requestNotificationPermissions();
+      } catch (error) {
+        console.error('تعذر طلب أذونات إشعارات Android:', error);
+        reminderStatus.textContent = 'تعذر فتح أذونات الإشعارات. تحقق من إعدادات Android.';
+        reminderStatus.classList.add('error');
+      }
+      return;
+    }
+    if (!('Notification' in window)) {
+      updateNotificationStatus();
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      updateNotificationStatus();
+      return;
+    }
+    try {
+      await Notification.requestPermission();
+      updateNotificationStatus();
+    } catch (error) {
+      console.error('تعذر طلب إذن الإشعارات:', error);
+      reminderStatus.textContent = 'تعذر طلب إذن الإشعارات. تحقق من إعدادات المتصفح.';
+      reminderStatus.classList.add('error');
+    }
+  });
+
+  document.getElementById('sendSuggestionBtn').addEventListener('click', () => {
+    const suggestion = suggestionInput.value.trim();
+    if (!suggestion) {
+      if (suggestionStatus) {
+        suggestionStatus.textContent = 'اكتب اقتراحك أولاً.';
+        suggestionStatus.classList.add('error');
+      }
+      suggestionInput.focus();
+      return;
+    }
+    const subject = encodeURIComponent('اقتراح لتحسين تطبيق حديث');
+    const body = encodeURIComponent(suggestion);
+    window.location.href = `mailto:pcnew870@gmail.com?subject=${subject}&body=${body}`;
+    if (suggestionStatus) {
+      suggestionStatus.textContent = 'فُتح تطبيق البريد. اضغط «إرسال» لإيصال اقتراحك.';
+      suggestionStatus.classList.remove('error');
+    }
+  });
+
+  /* ---------- 🔊 الصوت ---------- */
+  let lastPlay = 0;
+  function playSound() {
+    if (!clickSound) return;
+    const now = Date.now();
+    if (now - lastPlay < 120) return;
+    lastPlay = now;
+    try {
+      clickSound.pause();
+      clickSound.currentTime = 0;
+      clickSound.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  /* ---------- مستمع عام لكل الأزرار ---------- */
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.disabled) return;
+    playSound();
+  }, true);
+
+  /* ---------- زر إعادة اللعبة ---------- */
+  resetGameBtn.addEventListener('click', () => {
+    confirmOverlay.classList.add('show');
+  });
+
+  cancelReset.addEventListener('click', () => {
+    confirmOverlay.classList.remove('show');
+  });
+
+  confirmReset.addEventListener('click', () => {
+    localStorage.removeItem(CONFIG.exercisesStagesKey);
+    localStorage.removeItem(CONFIG.solvedListKey);
+
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('solved_') || key.startsWith('exercises_')) {
+        localStorage.removeItem(key);
+      }
+    });
+
+    confirmOverlay.classList.remove('show');
+    resultMsg.textContent = "✅ تم إعادة اللعبة بنجاح!";
+    resultMsg.classList.remove('error');
+
+    setTimeout(() => {
+      window.location.href = CONFIG.exitUrl;
+    }, 1500);
+  });
+
+  /* ---------- زر الخروج ---------- */
+  exitBtn.addEventListener('click', () => {
+    if (confirm(CONFIG.exitConfirmMessage)) {
+      window.location.href = CONFIG.exitUrl;
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
