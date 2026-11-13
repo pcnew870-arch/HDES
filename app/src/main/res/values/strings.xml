@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">حديث (محدّث)</string>
+    <string name="load_error">تعذر تحميل الموقع. تحقق من اتصال الإنترنت ثم أعد المحاولة.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="initial_download_title">تنزيل محتوى تطبيق حديث</string>
+    <string name="initial_download_message">يتم تنزيل صفحات الموقع وصوره لأول مرة. بعد اكتمال التنزيل، يعمل التطبيق دون إنترنت.</string>
+    <string name="initial_download_waiting">يرجى الانتظار…</string>
+    <string name="initial_download_progress">تم تنزيل %1$d من %2$d ملفًا.</string>
+    <string name="initial_download_complete">تم تنزيل محتوى التطبيق.</string>
+    <string name="initial_download_failed">تعذر تنزيل محتوى الموقع. تحقق من اتصال الإنترنت وحاول مرة أخرى.</string>
+    <string name="update_available_title">يتوفر تحديث للموقع</string>
+    <string name="update_available_message">يتضمن التحديث %1$d تغييرًا. هل تريد تنزيل الملفات المتغيرة فقط؟</string>
+    <string name="update_now">تنزيل التحديث</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_downloading_title">جاري تحديث الموقع</string>
+    <string name="update_downloading_progress">تم تحديث %1$d من %2$d ملفًا.</string>
+    <string name="sync_updated">تم تحديث صفحات الموقع.</string>
+    <string name="sync_failed_with_cache">تعذر فحص التحديث. ستبقى النسخة المحفوظة متاحة.</string>
+    <string name="sync_failed_without_cache">تعذر تنزيل الموقع. تحقق من الإنترنت وحاول مجددًا.</string>
+    <string name="update_failed">تعذر تنزيل التحديث. بقيت النسخة السابقة كما هي.</string>
+    <string name="sync_cache_clear_failed">تم تنزيل التحديث، لكن تعذر حذف ذاكرة الموقع القديمة.</string>
+</resources>

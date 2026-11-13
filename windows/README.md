@@ -1,6 +1,6 @@
 # نسخة Windows
 
-التطبيق يفتح الموقع المنشور `https://omarprogarmmer.github.io/HDEES/` داخل نافذة Windows. يحتاج اتصال إنترنت وMicrosoft Edge WebView2 Runtime.
+التطبيق يفتح الموقع المنشور `https://pcnew870-arch.github.io/HDES/` داخل نافذة Windows. يحتاج اتصال إنترنت وMicrosoft Edge WebView2 Runtime.
 
 ## تشغيل النسخة دون بناء EXE
 

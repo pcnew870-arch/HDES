@@ -10,4 +10,4 @@ if not exist "%EDGE%" (
     exit /b 1
 )
 
-start "" "%EDGE%" --app="https://omarprogarmmer.github.io/HDEES/"
+start "" "%EDGE%" --app="https://pcnew870-arch.github.io/HDES/"

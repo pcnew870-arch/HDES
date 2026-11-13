@@ -1,0 +1,16 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.pcnew870.hadeeth"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.pcnew870.hadeeth.synced"
+        minSdk 23
+        targetSdk 35
+        versionCode 3
+        versionName "1.2"
+    }
+}

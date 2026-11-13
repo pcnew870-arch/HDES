@@ -9,7 +9,7 @@ Application.Run(new HadeethWindow());
 
 internal sealed class HadeethWindow : Form
 {
-    private static readonly Uri SiteUri = new("https://omarprogarmmer.github.io/HDEES/");
+    private static readonly Uri SiteUri = new("https://pcnew870-arch.github.io/HDES/");
     private readonly WebView2 browser = new() { Dock = DockStyle.Fill };
     private readonly Button backButton = new() { Text = "رجوع", AutoSize = true };
     private readonly Button reloadButton = new() { Text = "تحديث", AutoSize = true };

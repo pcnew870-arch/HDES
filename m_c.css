@@ -83,6 +83,22 @@ html[data-theme="dark"] .animated-bg {
   background: linear-gradient(135deg, #121a16 0%, #1b2920 50%, #121a16 100%) !important;
 }
 
+/* إبقاء الخلفية ثابتة مع الاحتفاظ بتدرجات ألوانها. */
+body {
+  animation: none !important;
+}
+
+.animated-bg {
+  animation: none !important;
+  background-position: center !important;
+}
+
+.animated-bg .bubble,
+.clouds-layer,
+.card-effects {
+  display: none !important;
+}
+
 html[data-theme="dark"] .stage-circle {
   border-color: rgba(224, 245, 230, 0.2);
 }
@@ -144,8 +160,9 @@ html[data-theme="dark"] .drop-slot.filled {
 
 /* 🔠 أحجام الخط */
 html.font-small  { font-size: 13px; }
-html.font-medium { font-size: 15px; }
+html.font-medium { font-size: 16px; }
 html.font-large  { font-size: 18px; }
+html.font-very-large { font-size: 22px; }
 
 /* أساسيات مشتركة */
 html, body { height: 100%; }

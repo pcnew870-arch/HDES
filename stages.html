@@ -113,31 +113,6 @@
             100% { transform: translateY(-20vh) scale(1.15) rotate(180deg); opacity: 0; }
         }
 
-        .animated-bg .shape {
-            position: absolute;
-            border: 2px solid rgba(13, 71, 161, 0.06);
-            animation: rotateShape linear infinite;
-            will-change: transform;
-        }
-
-        @keyframes rotateShape {
-            from { transform: rotate(0deg); }
-            to   { transform: rotate(360deg); }
-        }
-
-        .animated-bg .pulse-circle {
-            position: absolute;
-            border-radius: 50%;
-            border: 2px solid rgba(46, 125, 50, 0.08);
-            animation: pulseRing 6s ease-out infinite;
-            will-change: transform, opacity;
-        }
-
-        @keyframes pulseRing {
-            0%   { transform: scale(0.5); opacity: 0.6; }
-            100% { transform: scale(2);   opacity: 0; }
-        }
-
         /* ============================================================
            🔝 الشريط العلوي
            ============================================================ */
@@ -446,8 +421,6 @@
         @media (prefers-reduced-motion: reduce) {
             .animated-bg,
             .animated-bg .bubble,
-            .animated-bg .shape,
-            .animated-bg .pulse-circle,
             .stage-circle.current {
                 animation: none !important;
             }
@@ -550,34 +523,6 @@ function createAnimatedBackground() {
         bg.appendChild(bubble);
     }
 
-    for (let i = 0; i < 6; i++) {
-        const shape = document.createElement("div");
-        shape.className = "shape";
-        const size = 50 + Math.random() * 90;
-        const duration = 25 + Math.random() * 30;
-        shape.style.width = size + "px";
-        shape.style.height = size + "px";
-        shape.style.left = (5 + Math.random() * 90) + "%";
-        shape.style.top = (5 + Math.random() * 90) + "%";
-        shape.style.borderRadius = Math.random() > 0.5 ? "50%" : "12%";
-        shape.style.animationDuration = duration + "s";
-        shape.style.animationDelay = -(Math.random() * duration) + "s";
-        bg.appendChild(shape);
-    }
-
-    for (let i = 0; i < 5; i++) {
-        const pulse = document.createElement("div");
-        pulse.className = "pulse-circle";
-        const size = 40 + Math.random() * 60;
-        const duration = 5 + Math.random() * 4;
-        pulse.style.width = size + "px";
-        pulse.style.height = size + "px";
-        pulse.style.left = (10 + Math.random() * 80) + "%";
-        pulse.style.top = (10 + Math.random() * 80) + "%";
-        pulse.style.animationDuration = duration + "s";
-        pulse.style.animationDelay = -(Math.random() * duration) + "s";
-        bg.appendChild(pulse);
-    }
 }
 
 /* ============================================================
