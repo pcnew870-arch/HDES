@@ -2,6 +2,7 @@ package com.pcnew870.hadeeth;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -19,7 +20,6 @@ import android.view.WindowInsets;
 import android.util.Log;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
-import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebResourceRequest;
@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private static final String SITE_URL = "https://pcnew870-arch.github.io/HDES/";
     private static final String SITE_HOST = "pcnew870-arch.github.io";
     private static final int GREEN = Color.rgb(46, 125, 50);
+    private static final int UPDATE_BLUE = Color.rgb(33, 150, 243);
     private static final long SYNC_INTERVAL_MS = TimeUnit.MINUTES.toMillis(30);
 
     private final Handler syncHandler = new Handler(Looper.getMainLooper());
@@ -92,6 +93,8 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        webView.addJavascriptInterface(
+                new NativeNotifications(this), "AndroidNotifications");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             ServiceWorkerController.getInstance().setServiceWorkerClient(
@@ -132,18 +135,6 @@ public class MainActivity extends Activity {
                         newProgress == 100 ? View.GONE : View.VISIBLE);
             }
 
-            @Override
-            public boolean onConsoleMessage(ConsoleMessage message) {
-                if (message.message().startsWith("HADEETH_CACHE_CLEAR_FAILED:")) {
-                    Log.e("MainActivity", message.message());
-                    Toast.makeText(
-                            MainActivity.this,
-                            R.string.sync_cache_clear_failed,
-                            Toast.LENGTH_LONG).show();
-                    return true;
-                }
-                return false;
-            }
         });
 
         webView.setWebViewClient(new WebViewClient() {
@@ -154,6 +145,19 @@ public class MainActivity extends Activity {
                 if ("https".equalsIgnoreCase(uri.getScheme())
                         && SITE_HOST.equalsIgnoreCase(uri.getHost())) {
                     return false;
+                }
+
+                if ("mailto".equalsIgnoreCase(uri.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_SENDTO, uri));
+                    } catch (ActivityNotFoundException exception) {
+                        Log.e("MainActivity", "No email app can handle the suggestion.", exception);
+                        Toast.makeText(
+                                MainActivity.this,
+                                R.string.suggestion_email_unavailable,
+                                Toast.LENGTH_LONG).show();
+                    }
+                    return true;
                 }
 
                 if ("http".equalsIgnoreCase(uri.getScheme())
@@ -179,6 +183,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                syncNativeReminders(url);
                 maybeShowUpdatePrompt();
             }
 
@@ -205,6 +210,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.dispatchEvent(new Event('native-notification-permission-change'));",
+                    null);
+            if ("granted".equals(NativeNotifications.getNotificationStatus(this))) {
+                ReminderScheduler.scheduleSavedReminders(this);
+            }
+        }
         if (siteSynchronizer.hasCachedSite()) {
             startSync(false);
         } else if (!syncRunning) {
@@ -213,6 +226,24 @@ public class MainActivity extends Activity {
         }
         syncHandler.removeCallbacks(periodicSync);
         syncHandler.postDelayed(periodicSync, SYNC_INTERVAL_MS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == NativeNotifications.NOTIFICATION_PERMISSION_REQUEST) {
+            if (grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                NativeNotifications.openExactAlarmSettings(this);
+                ReminderScheduler.scheduleSavedReminders(this);
+            }
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.dispatchEvent(new Event('native-notification-permission-change'));",
+                        null);
+            }
+        }
     }
 
     @Override
@@ -412,13 +443,14 @@ public class MainActivity extends Activity {
         promptedCommit = version.commit;
         updateDialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.update_available_title)
-                .setMessage(getString(R.string.update_available_message, pendingChangeCount))
+                .setMessage(R.string.update_available_message)
                 .setPositiveButton(R.string.update_now, (dialog, which) ->
                         startUpdateDownload(version))
                 .setNegativeButton(R.string.update_later, (dialog, which) -> { })
                 .create();
         updateDialog.setOnDismissListener(dialog -> updateDialog = null);
         updateDialog.show();
+        updateDialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(UPDATE_BLUE);
     }
 
     private boolean isHomePage() {
@@ -520,11 +552,12 @@ public class MainActivity extends Activity {
         if (initialDownloadPanel == null || initialDownloadStatus == null) {
             return;
         }
+        int percent = progressPercent(completed, total);
         initialDownloadProgress.setIndeterminate(false);
-        initialDownloadProgress.setMax(Math.max(total, 1));
-        initialDownloadProgress.setProgress(completed);
+        initialDownloadProgress.setMax(100);
+        initialDownloadProgress.setProgress(percent);
         initialDownloadStatus.setText(
-                getString(R.string.initial_download_progress, completed, total));
+                getString(R.string.initial_download_progress, percent));
     }
 
     private void showInitialDownloadError() {
@@ -589,15 +622,16 @@ public class MainActivity extends Activity {
 
         updateDownloadProgress = new ProgressBar(
                 this, null, android.R.attr.progressBarStyleHorizontal);
-        updateDownloadProgress.setIndeterminate(total == 0);
-        updateDownloadProgress.setMax(Math.max(total, 1));
+        updateDownloadProgress.setIndeterminate(false);
+        updateDownloadProgress.setMax(100);
         updateDownloadProgress.setProgressTintList(
-                android.content.res.ColorStateList.valueOf(GREEN));
+                android.content.res.ColorStateList.valueOf(UPDATE_BLUE));
+        updateDownloadProgress.setProgress(0);
         content.addView(updateDownloadProgress, matchWidth());
 
         updateDownloadStatus = new TextView(this);
         updateDownloadStatus.setText(getString(
-                R.string.update_downloading_progress, 0, total));
+                R.string.update_downloading_progress, 0));
         updateDownloadStatus.setTextSize(16);
         updateDownloadStatus.setPadding(0, dp(12), 0, 0);
         content.addView(updateDownloadStatus, matchWidth());
@@ -614,11 +648,19 @@ public class MainActivity extends Activity {
         if (updateDownloadDialogUnavailable()) {
             return;
         }
+        int percent = progressPercent(completed, total);
         updateDownloadProgress.setIndeterminate(false);
-        updateDownloadProgress.setMax(Math.max(total, 1));
-        updateDownloadProgress.setProgress(completed);
+        updateDownloadProgress.setMax(100);
+        updateDownloadProgress.setProgress(percent);
         updateDownloadStatus.setText(getString(
-                R.string.update_downloading_progress, completed, total));
+                R.string.update_downloading_progress, percent));
+    }
+
+    private int progressPercent(int completed, int total) {
+        if (total <= 0) {
+            return 100;
+        }
+        return Math.max(0, Math.min(100, Math.round(completed * 100f / total)));
     }
 
     private boolean updateDownloadDialogUnavailable() {
@@ -643,27 +685,29 @@ public class MainActivity extends Activity {
     }
 
     private void reloadUpdatedSite() {
-        webView.clearCache(true);
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            webView.reload();
+        webView.reload();
+    }
+
+    private void syncNativeReminders(String url) {
+        Uri page = Uri.parse(url);
+        String path = page.getPath();
+        if (!SITE_HOST.equalsIgnoreCase(page.getHost())
+                || path == null
+                || !path.endsWith("/settings.html")) {
             return;
         }
 
-        String clearCachesAndReload =
+        webView.evaluateJavascript(
                 "(function(){"
-                        + "var reload=function(){window.location.reload();};"
-                        + "if(!window.caches){reload();return;}"
-                        + "window.caches.keys()"
-                        + ".then(function(keys){return Promise.all(keys.map(function(key){"
-                        + "return window.caches.delete(key);"
-                        + "}));})"
-                        + ".then(reload)"
-                        + ".catch(function(error){"
-                        + "console.error('HADEETH_CACHE_CLEAR_FAILED: '+error);"
-                        + "reload();"
-                        + "});"
-                        + "})()";
-        webView.evaluateJavascript(clearCachesAndReload, null);
+                        + "try{"
+                        + "var api=window.AndroidNotifications;"
+                        + "var saved=localStorage.getItem('app_reminders');"
+                        + "if(api&&saved!==null&&api.saveReminders(saved)!=='saved'){"
+                        + "console.error('تعذر حفظ التذكيرات في Android.');"
+                        + "}"
+                        + "}catch(error){console.error('تعذر مزامنة تذكيرات Android:',error);}"
+                        + "})()",
+                null);
     }
 
     private int dp(int value) {

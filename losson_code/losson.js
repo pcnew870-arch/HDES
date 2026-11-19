@@ -11,6 +11,10 @@ const prevBtn    = document.getElementById('prevBtn');
 const nextBtn    = document.getElementById('nextBtn');
 const finalMsg   = document.getElementById('finalMessage');
 const winOverlay = document.getElementById('winOverlay');
+const hadithInfo = document.getElementById('hadithInfo');
+const hadithNarrator = document.getElementById('hadithNarrator');
+const hadithSource = document.getElementById('hadithSource');
+const hadithExplanation = document.getElementById('hadithExplanation');
 
 /* 🎧 عناصر الصوت */
 const listenBtn  = document.getElementById('listenBtn');
@@ -29,9 +33,23 @@ let currentIndex = 0;
 
 function showSlide(index) {
   const slide = CONFIG.slides[index];
-  img.src = slide.image;
+  if (slide.image) {
+    img.src = slide.image;
+    img.hidden = false;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+  }
   textEl.textContent = slide.text;
   pageNumEl.textContent = `صفحة ${slide.id}`;
+
+  if (hadithInfo && hadithNarrator && hadithSource && hadithExplanation) {
+    const info = slide.hadithInfo;
+    hadithNarrator.textContent = info ? info.narrator : '';
+    hadithSource.textContent = info ? info.source : '';
+    hadithExplanation.textContent = info ? info.explanation : '';
+    hadithInfo.hidden = !info;
+  }
 
   /* 🎧 إعداد صوت الصفحة الجديدة */
   loadSlideAudio(slide.audio);
@@ -254,24 +272,14 @@ document.addEventListener('click', (e) => {
 }, true);
 
 /* ============================================================
-   🚀 استرجاع الحالة عند الفتح
+   🚀 ابدأ من الصفحة الأولى عند فتح الدرس
    ============================================================ */
 
 (function init() {
-  let savedIndex = 0;
-
   try {
-    const raw = localStorage.getItem(PAGE_KEY);
-    if (raw !== null) {
-      savedIndex = parseInt(raw, 10);
-      if (isNaN(savedIndex) || savedIndex < 0 || savedIndex >= totalPages) {
-        savedIndex = 0;
-      }
-    }
-  } catch(_) {
-    savedIndex = 0;
-  }
+    localStorage.removeItem(PAGE_KEY);
+  } catch(_) {}
 
-  console.log("📖 بدء من الصفحة:", savedIndex + 1);
-  showSlide(savedIndex);
+  console.log("📖 بدء الدرس من الصفحة الأولى");
+  showSlide(0);
 })();

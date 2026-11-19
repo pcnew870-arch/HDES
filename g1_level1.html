@@ -20,7 +20,7 @@
 <!-- 📄 محتوى الصفحة -->
 <div class="page-wrapper">
   <div class="content-wrapper">
-    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <img id="slideImage" class="slide-image" src="" alt="صورة" hidden>
     <div class="text-box">
       <div class="page-number" id="pageNumber">صفحة 1</div>
       <p class="slide-text" id="slideText">—</p>
@@ -30,6 +30,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -91,7 +98,7 @@ const CONFIG = {
       image: "photo/d1.png",
       text: "فيها باب يسمى الريان",
       audio: "sound/buttem.mp3",
-      footer: "سهل بن سعد الساعدي :صحيح البخاري...روايه من الصحاب"
+      // footer: "سهل بن سعد الساعدي :صحيح البخاري...روايه من الصحاب"
 
     },
     {
@@ -99,14 +106,17 @@ const CONFIG = {
       image: "photo/f1_1.png",
       text: "لا يدخله إلا الصائمون ",
       audio: "sound/page3.mp3",
-      footer: "شرح بسيط:انه في الجنة ثمانية أبواب وفيها باب يسمى الريان هذا الباب يدخل منه الصائمون "
+      // footer: "شرح بسيط:انه في الجنة ثمانية أبواب وفيها باب يسمى الريان هذا الباب يدخل منه الصائمون "
     },
     {
       id: 4,
-      image: "photo/f1_1.png",
       text: "قال النبي ﷺ:<<في الجنة ثمانية أبواب فيها باب يسمى الريان لا يدخله إلا الصائمون >>",
       audio: "sound/page3.mp3",
-      
+      hadithInfo: {
+        narrator: "سهل بن سعد الساعدي رضي الله عنه",
+        source: "البخاري ومسلم",
+      /*  explanation: "يبين الحديث فضل الصيام، وأن للصائمين بابًا خاصًا في الجنة يسمى الريّان."*/
+      }
     }
   ]
 };

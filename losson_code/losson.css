@@ -19,6 +19,10 @@
    كل الألوان والأحجام في مكان واحد لتسهيل التعديل
    ============================================================ */
 :root {
+  --hadith-info-bg: #eef4ff;
+  --hadith-info-border: #c9d8f2;
+  --hadith-info-accent: #3569a8;
+
   /* ---- الألوان الأساسية للصفحة ---- */
   --bg-page: #f5f3ee;          /* خلفية الصفحة */
   --text-color: #3d3d3d;       /* لون النص العام */
@@ -273,6 +277,10 @@ body {
   border-radius: 10px;
 }
 
+.slide-image[hidden] {
+  display: none;
+}
+
 
 /* ============================================================
    📦 صندوق النص (Text Box)
@@ -313,6 +321,41 @@ body {
   line-height: var(--line-height-slide);  /* ← ارتفاع السطر */
   color: var(--text-color);
   word-wrap: break-word;                  /* كسر الكلمات الطويلة */
+}
+
+.hadith-info {
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: var(--hadith-info-bg);
+  border: 1px solid var(--hadith-info-border);
+  border-right: 4px solid var(--hadith-info-accent);
+  border-radius: 10px;
+  line-height: 1.8;
+}
+
+.hadith-info[hidden] {
+  display: none;
+}
+
+.hadith-info h2 {
+  margin-bottom: 6px;
+  color: var(--hadith-info-accent);
+  font-size: 18px;
+}
+
+.hadith-info p {
+  margin-top: 8px;
+  color: var(--text-color);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.hadith-info p:first-of-type {
+  margin-top: 0;
+}
+
+.hadith-info strong {
+  color: var(--hadith-info-accent);
 }
 
 

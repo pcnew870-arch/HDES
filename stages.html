@@ -45,7 +45,7 @@
             --gap-y: 96px;
             --swing: 78px;
             --divider-thickness: 8px;
-            --lift: -60px;
+            --lift: 10px;
 
             --container-padding: 16px;
         }
@@ -95,22 +95,67 @@
             100% { background-position: 0% 50%; }
         }
 
-        .animated-bg .bubble {
+        .bubble-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bubble-layer .bubble {
             position: absolute;
+            display: block !important;
             border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%,
-                        rgba(46, 125, 50, 0.15),
-                        rgba(46, 125, 50, 0.05));
-            border: 1px solid rgba(46, 125, 50, 0.1);
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            background: rgba(76, 175, 80, 0.12);
+            border: 2px solid rgba(46, 125, 50, 0.3);
+            box-shadow: none;
             animation: floatUp linear infinite;
             will-change: transform;
         }
 
+        .bubble-layer .bubble.popped {
+            animation: bubblePop 180ms ease-out forwards !important;
+            pointer-events: none;
+        }
+
+        @keyframes bubblePop {
+            to { transform: scale(0.25); opacity: 0; }
+        }
+
+        .bubble-layer .bubble-particle {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4caf50;
+            pointer-events: none;
+            animation: bubbleBurst 480ms ease-out forwards;
+        }
+
+        @keyframes bubbleBurst {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(
+                    calc(-50% + var(--particle-x)),
+                    calc(-50% + var(--particle-y))
+                ) scale(0);
+                opacity: 0;
+            }
+        }
+
         @keyframes floatUp {
-            0%   { transform: translateY(100vh) scale(0.6) rotate(0deg); opacity: 0; }
-            10%  { opacity: 1; }
-            90%  { opacity: 0.8; }
-            100% { transform: translateY(-20vh) scale(1.15) rotate(180deg); opacity: 0; }
+            0%   { transform: translate3d(0, 110vh, 0) scale(0.65); opacity: 0; }
+            12%  { opacity: 0.82; }
+            35%  { transform: translate3d(18px, 55vh, 0) scale(0.82); }
+            70%  { transform: translate3d(-14px, 5vh, 0) scale(1); opacity: 0.72; }
+            100% { transform: translate3d(var(--bubble-drift), -20vh, 0) scale(1.12); opacity: 0; }
         }
 
         /* ============================================================
@@ -393,7 +438,6 @@
                 --dot-size: 6px;
                 --dot-gap: 30px;
                 --divider-thickness: 6px;
-                --lift: -50px;
             }
             .stage-circle { font-size: 20px; }
             .stage-circle.current::after { font-size: 26px; }
@@ -409,7 +453,6 @@
                 --dot-size: 5px;
                 --dot-gap: 26px;
                 --divider-thickness: 5px;
-                --lift: -40px;
             }
             .stage-circle { font-size: 18px; border-width: 3px; }
             .stage-circle.current::after { font-size: 22px; }
@@ -420,9 +463,12 @@
            ============================================================ */
         @media (prefers-reduced-motion: reduce) {
             .animated-bg,
-            .animated-bg .bubble,
+            .bubble-layer .bubble,
             .stage-circle.current {
                 animation: none !important;
+            }
+            .bubble-layer .bubble {
+                display: none !important;
             }
         }
     </style>
@@ -431,6 +477,7 @@
 
 <!-- 🌈 الخلفية المتحركة -->
 <div class="animated-bg" id="animatedBg"></div>
+<div class="bubble-layer" id="bubbleLayer" aria-hidden="true"></div>
 
 <!-- 🔊 صوت الأزرار -->
 <audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
@@ -504,23 +551,46 @@
    🎨 إنشاء الخلفية المتحركة
    ============================================================ */
 function createAnimatedBackground() {
-    const bg = document.getElementById("animatedBg");
-    if (!bg) return;
+    const bubbleLayer = document.getElementById("bubbleLayer");
+    if (!bubbleLayer) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
-    for (let i = 0; i < 15; i++) {
+    const bubbleCount = window.matchMedia('(max-width: 768px)').matches ? 9 : 18;
+    for (let i = 0; i < bubbleCount; i++) {
         const bubble = document.createElement("div");
         bubble.className = "bubble";
-        const size = 30 + Math.random() * 100;
-        const duration = 14 + Math.random() * 20;
+        const size = 24 + Math.random() * 72;
+        const duration = 13 + Math.random() * 15;
         bubble.style.width = size + "px";
         bubble.style.height = size + "px";
         bubble.style.left = Math.random() * 100 + "%";
+        bubble.style.setProperty("--bubble-drift", (Math.random() * 100 - 50) + "px");
         bubble.style.animationDuration = duration + "s";
         bubble.style.animationDelay = -(Math.random() * duration) + "s";
-        bg.appendChild(bubble);
+        bubble.addEventListener("click", (event) => {
+            if (bubble.classList.contains("popped")) return;
+            bubble.classList.add("popped");
+
+            for (let particleIndex = 0; particleIndex < 9; particleIndex++) {
+                const angle = (Math.PI * 2 * particleIndex) / 9;
+                const distance = 28 + Math.random() * 24;
+                const particle = document.createElement("span");
+                particle.className = "bubble-particle";
+                particle.style.left = event.clientX + "px";
+                particle.style.top = event.clientY + "px";
+                particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
+                particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
+                particle.addEventListener("animationend", () => particle.remove(), { once: true });
+                bubbleLayer.appendChild(particle);
+            }
+
+        });
+        bubble.addEventListener("animationend", (event) => {
+            if (event.animationName === "bubblePop") bubble.remove();
+        });
+        bubbleLayer.appendChild(bubble);
     }
 
 }
@@ -529,7 +599,7 @@ function createAnimatedBackground() {
    ⚙️ الإعدادات
    ============================================================ */
 const CONFIG = {
-    totalStages: 20,
+    totalStages: 28,
     dividerEvery: 4,
 
     themeKey: "app_theme",
@@ -538,7 +608,7 @@ const CONFIG = {
     exercisesKey: "exercises_stages_count",
 
     exitUrl: "index.html",
-    exitConfirmMessage: "هل تريد الخروج؟",
+    // exitConfirmMessage: "هل تريد الخروج؟",
 
     stageLinks: {
         1:  "g1_level1.html",
@@ -561,6 +631,14 @@ const CONFIG = {
         18: "g5_t1.html",
         19: "g5_t2.html",
         20: "g5_t3.html",
+        21: "g6_level1.html",
+        22: "g6_t1.html",
+        23: "g6_t2.html",
+        24: "g6_t3.html",
+        25: "g7_level1.html",
+        26: "g7_t1.html",
+        27: "g7_t2.html",
+        28: "g7_t3.html",
     },
 };
 

@@ -20,7 +20,7 @@
 <!-- 📄 محتوى الصفحة -->
 <div class="page-wrapper">
   <div class="content-wrapper">
-    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <img id="slideImage" class="slide-image" src="" alt="صورة" hidden>
     <div class="text-box">
       <div class="page-number" id="pageNumber">صفحة 1</div>
       <p class="slide-text" id="slideText">—</p>
@@ -30,6 +30,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -63,7 +70,7 @@
 <script>
 const CONFIG = {
   lessonName: "(الحديث الثالث _فضل تعلم وتعليم القران)",
-  lessonId: "lesson1",
+  lessonId: "g3_level1",
   stageNumber: 1,
 
   exitUrl: "stages.html",
@@ -84,29 +91,29 @@ const CONFIG = {
       id: 1,
       image: "photo/3_j.jpg",
       text: "قال النبيﷺ :<<خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ  ",
-      audio: "sound/page1.mp3",
-      footer: " "
+      audio: "sound/page1.mp3"
     },
     {
       id: 2,
       image: "photo/3_e.jpg",
       text: "وَعَلَّمَهُ",
-      audio: "sound/page2.mp3",
-      footer: ""
+      audio: "sound/page2.mp3"
     },
     // {
     //   id: 3,
     //   image: "photo/f1_1.png",
     //   text: " ",
     //   audio: "sound/page3.mp3",
-    //   footer: ""
     // },
     {
       id: 3,
-      // image: "photo/.png",
       text: "قال النبي ﷺ:<< خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ>>",
       audio: "sound/page3.mp3",
-      footer: "صحيح البخاري راويه من  الصحابة:عثمان بن عفان"
+      hadithInfo: {
+        narrator: "عثمان بن عفان رضي الله عنه",
+        source: "صحيح البخاري",
+        // explanation: "أفضل الناس من يتعلم القرآن الكريم ويعمل به، ثم يعلّمه للآخرين."
+      }
     }
   ]
 };

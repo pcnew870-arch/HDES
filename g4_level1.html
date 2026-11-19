@@ -20,7 +20,7 @@
 <!-- 📄 محتوى الصفحة -->
 <div class="page-wrapper">
   <div class="content-wrapper">
-    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <img id="slideImage" class="slide-image" src="" alt="صورة" hidden>
     <div class="text-box">
       <div class="page-number" id="pageNumber">صفحة 1</div>
       <p class="slide-text" id="slideText">—</p>
@@ -30,6 +30,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -63,7 +70,7 @@
 <script>
 const CONFIG = {
   lessonName: "الحديث الرابع_حفظ  السان",
-  lessonId: "lesson1",
+  lessonId: "lesson_4",
   stageNumber: 1,
 
   exitUrl: "stages.html",
@@ -84,29 +91,29 @@ const CONFIG = {
       id: 1,
       image: "photo/4_dt.jpg",
       text: "قال النبيﷺ :<<مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ ",
-      audio: "sound/page1.mp3",
-      footer: " "
+      audio: "sound/page1.mp3"
     },
     {
       id: 2,
       image: "photo/4_ddt.jpg",
       text: " فَلْيَقُلْ خَيْرًا  ",
-      audio: "sound/page2.mp3",
-      footer: ""
+      audio: "sound/page2.mp3"
     },
     {
       id: 3,
       image: "photo/4_dde.jpg",
       text: "   أَوْ لِيَصْمُتْ ",
-      audio: "sound/page3.mp3",
-      footer: ""
+      audio: "sound/page3.mp3"
     },
     {
       id: 4,
-      // image: "photo/f1_1.png",
       text: "قال النبي ﷺ:<<مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ >>",
       audio: "sound/page3.mp3",
-      footer: " متفق عليه... روايه من الصحاب:أبو هريرة"
+      hadithInfo: {
+        narrator: "أبو هريرة رضي الله عنه",
+        source: "متفق عليه (البخاري ومسلم)",
+        // explanation: "يرشد الحديث إلى قول الخير، وإن لم يجد المسلم خيرًا يقوله فليصمت."
+      }
     }
   ]
 };

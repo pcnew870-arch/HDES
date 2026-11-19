@@ -21,7 +21,7 @@
 <!-- 📄 محتوى الصفحة -->
 <div class="page-wrapper">
   <div class="content-wrapper">
-    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <img id="slideImage" class="slide-image" src="" alt="صورة" hidden>
     <div class="text-box">
       <div class="page-number" id="pageNumber">صفحة 1</div>
       <p class="slide-text" id="slideText">—</p>
@@ -31,6 +31,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -64,7 +71,7 @@
 <script>
 const CONFIG = {
   lessonName: "الحديث السادس _عن السجود",
-  lessonId: "lesson1",
+  lessonId: "lesson6",
   stageNumber: 1,
 
   exitUrl: "stages.html",
@@ -85,29 +92,29 @@ const CONFIG = {
       id: 1,
       image: "",
       text: "قال النبيﷺ :<<اعتدلوا في السجود   ",
-      audio: "sound/page1.mp3",
-      footer: " "
+      audio: "sound/page1.mp3"
     },
     {
       id: 2,
       image: "photo/1794004643508.jpg",
       text: ",ولا يبسط أحدكم ذراعيه انبساط الكلب",
-      audio: "sound/page2.mp3",
-      footer: "رواه من الصحابي:انس بن مالك رضي الله عنه"
+      audio: "sound/page2.mp3"
     },
     {
       id: 3,
-      image: "photo/f1_1.png",
       text: "قال النبيﷺ :<<اعتدلوا في السجود ,ولا يبسط أحدكم ذراعيه انبساط الكلب >>",
       audio: "sound/page3.mp3",
-      footer: "روايه: البخاري ومسلم"
+      hadithInfo: {
+        narrator: "أنس بن مالك رضي الله عنه",
+        source: "البخاري ومسلم",
+        // explanation: "يأمر الحديث بالاعتدال في السجود، وينهى عن مد الذراعين على الأرض كهيئة الكلب."
+      }
     },
     // {
     //   id: 4,
     //   image: "photo/f1_1.png",
     //   text: "قال النبي ﷺ:<< >>",
     //   audio: "sound/page3.mp3",
-    //   footer: " "
     // }
   ]
 };

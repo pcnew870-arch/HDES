@@ -1,7 +1,6 @@
 package com.pcnew870.hadeeth;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.util.Log;
 import android.webkit.WebResourceResponse;
@@ -26,7 +25,6 @@ import java.security.NoSuchAlgorithmException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -40,9 +38,6 @@ final class SiteSynchronizer {
             "https://api.github.com/repos/pcnew870-arch/HDES";
     private static final String SITE_HOST = "pcnew870-arch.github.io";
     private static final String SITE_PATH = "/HDES";
-    private static final String PREFERENCES = "site_sync";
-    private static final String CONTENT_FINGERPRINT = "content_fingerprint";
-    private static final String SITE_FILES = "site_files";
     private static final int CONNECT_TIMEOUT_MS = 20_000;
     private static final int API_READ_TIMEOUT_MS = 30_000;
     private static final int ARCHIVE_READ_TIMEOUT_MS = 90_000;
@@ -54,7 +49,6 @@ final class SiteSynchronizer {
     private final File siteDirectory;
     private final File stagingDirectory;
     private final File previousDirectory;
-    private final SharedPreferences preferences;
 
     SiteSynchronizer(Context context) {
         Context appContext = context.getApplicationContext();
@@ -62,7 +56,6 @@ final class SiteSynchronizer {
         siteDirectory = new File(storage, "site-mirror");
         stagingDirectory = new File(storage, "site-mirror-staging");
         previousDirectory = new File(storage, "site-mirror-previous");
-        preferences = appContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
         restoreInterruptedInstall();
     }
 
@@ -114,10 +107,6 @@ final class SiteSynchronizer {
         }
 
         boolean hasUpdates = !changedFiles.isEmpty() || !removedFiles.isEmpty();
-        if (!hasUpdates) {
-            saveInstalledVersion(latest);
-        }
-
         return new CheckResult(hasUpdates, changedFiles.size() + removedFiles.size(), latest);
     }
 
@@ -302,19 +291,6 @@ final class SiteSynchronizer {
 
     private void installSiteVersion(SiteVersion version) throws IOException {
         replaceSavedSite();
-        try {
-            saveInstalledVersion(version);
-        } catch (IOException exception) {
-            if (!deleteRecursively(siteDirectory)) {
-                exception.addSuppressed(
-                        new IOException("Could not remove the incomplete website update."));
-            } else if (previousDirectory.exists()
-                    && !previousDirectory.renameTo(siteDirectory)) {
-                exception.addSuppressed(
-                        new IOException("Could not restore the previous website copy."));
-            }
-            throw exception;
-        }
         cleanupPreviousSite();
     }
 
@@ -499,25 +475,6 @@ final class SiteSynchronizer {
     }
 
     private Map<String, String> readInstalledFiles() throws IOException {
-        String savedManifest = preferences.getString(SITE_FILES, null);
-        if (savedManifest != null) {
-            try {
-                JSONObject manifest = new JSONObject(savedManifest);
-                Map<String, String> files = new TreeMap<>();
-                Iterator<String> paths = manifest.keys();
-                while (paths.hasNext()) {
-                    String path = paths.next();
-                    String sha = manifest.getString(path);
-                    if (isSafeRelativePath(path) && sha.matches("[0-9a-fA-F]{40,64}")) {
-                        files.put(path, sha);
-                    }
-                }
-                return files;
-            } catch (JSONException exception) {
-                Log.e(TAG, "The saved website file list is invalid.", exception);
-            }
-        }
-
         Map<String, String> files = new TreeMap<>();
         readLocalFiles(siteDirectory, siteDirectory, files);
         return files;
@@ -551,35 +508,6 @@ final class SiteSynchronizer {
             while ((count = input.read(buffer)) != -1) {
                 digest.update(buffer, 0, count);
             }
-        }
-        return toHexString(digest.digest());
-    }
-
-    private void saveInstalledVersion(SiteVersion version) throws IOException {
-        JSONObject manifest = new JSONObject();
-        try {
-            for (Map.Entry<String, FileInfo> entry : version.files.entrySet()) {
-                manifest.put(entry.getKey(), entry.getValue().sha);
-            }
-        } catch (JSONException exception) {
-            throw new IOException("Could not save the website file list.", exception);
-        }
-
-        String fingerprint = fingerprint(version.files);
-        boolean saved = preferences.edit()
-                .putString(SITE_FILES, manifest.toString())
-                .putString(CONTENT_FINGERPRINT, fingerprint)
-                .commit();
-        if (!saved) {
-            throw new IOException("Could not save the downloaded website version.");
-        }
-    }
-
-    private static String fingerprint(Map<String, FileInfo> files) throws IOException {
-        MessageDigest digest = getDigest("SHA-256");
-        for (Map.Entry<String, FileInfo> entry : new TreeMap<>(files).entrySet()) {
-            digest.update((entry.getKey() + "\0" + entry.getValue().sha + "\n")
-                    .getBytes(StandardCharsets.UTF_8));
         }
         return toHexString(digest.digest());
     }

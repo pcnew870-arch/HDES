@@ -21,7 +21,7 @@
 <!-- 📄 محتوى الصفحة -->
 <div class="page-wrapper">
   <div class="content-wrapper">
-    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <img id="slideImage" class="slide-image" src="" alt="صورة" hidden>
     <div class="text-box">
       <div class="page-number" id="pageNumber">صفحة 1</div>
       <p class="slide-text" id="slideText">—</p>
@@ -31,6 +31,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -64,7 +71,7 @@
 <script>
 const CONFIG = {
   lessonName: "الحديث الخامس _قراءة الفاتحة",
-  lessonId: "lesson1",
+  lessonId: "lesson5",
   stageNumber: 1,
 
   exitUrl: "stages.html",
@@ -85,29 +92,29 @@ const CONFIG = {
       id: 1,
       image: "photo/1794004221112.jpg",
       text: "قال النبيﷺ : «لا صلاة",
-      audio: "sound/page1.mp3",
-      footer: " إخراج:البخاري ومسلم"
+      audio: "sound/page1.mp3"
     },
     {
       id: 2,
       image: "photo/1794004111297.jpg",
       text: " لمن لم يقرأ بفاتحة الكتاب»",
-      audio: "sound/page2.mp3",
-      footer: "روايه من الصحابي:عبادة بن الصامت رضي الله عنه"
+      audio: "sound/page2.mp3"
     },
     // {
     //   id: 3,
     //   image: "photo/f1_1.png",
     //   text: " ",
     //   audio: "sound/page3.mp3",
-    //   footer: ""
     // },
     {
       id: 4,
-      image: "",
       text: "قال النبي ﷺ:<<لا صلاة لمن لم يقرأ بفاتحة الكتاب >>",
       audio: "sound/page3.mp3",
-      footer: " المعني:الفاتحة ركن ويجب قاراءتها ولصلاة دونها لا تصح"
+      hadithInfo: {
+        narrator: "عبادة بن الصامت رضي الله عنه",
+        source: "البخاري ومسلم",
+        // explanation: "يدل الحديث على وجوب قراءة سورة الفاتحة في الصلاة، فلا تصح الصلاة بدونها."
+      }
     }
   ]
 };
