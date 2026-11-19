@@ -326,6 +326,8 @@
 
 <!-- 🔊 صوت الأزرار -->
 <audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
+<!-- 💥 صوت انفجار الفقاعات -->
+<audio id="bubblePopSound" src="sound/boom.mp3" preload="auto"></audio>
 
 <!-- الخلفية المتحركة -->
 <div class="animated-bg" id="animatedBg"></div>
@@ -369,6 +371,29 @@
    🔊 صوت الأزرار — جميع الأزرار
    ============================================================ */
 (function () {
+  let audioContext = null;
+
+  function playFallbackClick() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioContext) audioContext = new AudioCtx();
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = 520;
+      gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, audioContext.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.08);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.09);
+    } catch (_) {}
+  }
+
   function initButtonSound() {
     const clickSound = document.getElementById('clickSound');
     if (!clickSound) {
@@ -376,18 +401,28 @@
       return;
     }
 
+    function unlockSound() {
+      clickSound.play().then(() => {
+        clickSound.pause();
+        clickSound.currentTime = 0;
+      }).catch(() => {});
+    }
+
+    document.addEventListener('pointerdown', unlockSound, { once: true });
+
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.disabled) return;
 
       try {
-        clickSound.pause();
-        clickSound.currentTime = 0;
-        const p = clickSound.play();
+        const soundToPlay = new Audio(clickSound.currentSrc || clickSound.src);
+        soundToPlay.preload = 'auto';
+        const p = soundToPlay.play();
         if (p && p.catch) {
           p.catch(function (err) {
             console.warn('تعذر تشغيل صوت الزر:', err);
+            playFallbackClick();
           });
         }
       } catch (err) {
@@ -432,6 +467,7 @@ function createAnimatedBackground() {
     bubble.addEventListener("click", (event) => {
       if (bubble.classList.contains("popped")) return;
       bubble.classList.add("popped");
+      playBubblePopSound();
 
       for (let particleIndex = 0; particleIndex < 9; particleIndex++) {
         const angle = (Math.PI * 2 * particleIndex) / 9;
@@ -453,6 +489,20 @@ function createAnimatedBackground() {
   }
 }
 
+function playBubblePopSound() {
+  const sound = document.getElementById("bubblePopSound");
+  if (!(sound instanceof HTMLAudioElement)) {
+    console.warn("عنصر صوت انفجار الفقاعات غير موجود");
+    return;
+  }
+
+  sound.currentTime = 0;
+  const playback = sound.play();
+  if (playback && playback.catch) {
+    playback.catch((err) => console.warn("تعذر تشغيل صوت انفجار الفقاعة:", err));
+  }
+}
+
 /* ============================================================
    🔗 روابط الأزرار
    ============================================================ */
@@ -462,16 +512,22 @@ const CONFIG = {
   settingsUrl: "settings.html",
 };
 
+function navigateAfterClick(url) {
+  setTimeout(function () {
+    window.location.href = url;
+  }, 180);
+}
+
 document.getElementById('startBtn').onclick = () => {
-  window.location.href = CONFIG.startUrl;
+  navigateAfterClick(CONFIG.startUrl);
 };
 
 document.getElementById('profileBtn').onclick = () => {
-  window.location.href = CONFIG.profileUrl;
+  navigateAfterClick(CONFIG.profileUrl);
 };
 
 document.getElementById('settingsBtn').onclick = () => {
-  window.location.href = CONFIG.settingsUrl;
+  navigateAfterClick(CONFIG.settingsUrl);
 };
 
 document.addEventListener('keydown', (e) => {

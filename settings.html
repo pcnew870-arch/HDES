@@ -1125,17 +1125,30 @@ html[data-theme="dark"] .setting-card.danger {
 
   /* ---------- 🔊 الصوت ---------- */
   let lastPlay = 0;
+  let soundUnlocked = false;
+
+  function unlockSound() {
+    if (!clickSound || soundUnlocked) return;
+    clickSound.play().then(() => {
+      clickSound.pause();
+      clickSound.currentTime = 0;
+      soundUnlocked = true;
+    }).catch(() => {});
+  }
+
   function playSound() {
     if (!clickSound) return;
     const now = Date.now();
     if (now - lastPlay < 120) return;
     lastPlay = now;
     try {
-      clickSound.pause();
-      clickSound.currentTime = 0;
-      clickSound.play().catch(() => {});
+      const soundToPlay = new Audio(clickSound.currentSrc || clickSound.src);
+      soundToPlay.preload = 'auto';
+      soundToPlay.play().catch(() => {});
     } catch (e) {}
   }
+
+  document.addEventListener('pointerdown', unlockSound, { once: true });
 
   /* ---------- مستمع عام لكل الأزرار ---------- */
   document.addEventListener('click', function (e) {
@@ -1144,6 +1157,9 @@ html[data-theme="dark"] .setting-card.danger {
     if (btn.disabled) return;
     playSound();
   }, true);
+
+  themeModeSelect.addEventListener('change', playSound);
+  fontSizeSelect.addEventListener('change', playSound);
 
   /* ---------- زر إعادة اللعبة ---------- */
   resetGameBtn.addEventListener('click', () => {

@@ -336,6 +336,8 @@
 
 <!-- 🔊 صوت الأزرار -->
 <audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
+<!-- 💥 صوت انفجار الفقاعات -->
+<audio id="bubblePopSound" src="sound/boom.mp3" preload="auto"></audio>
 
 <!-- 🎨 الخلفية المتحركة -->
 <div class="animated-bg" id="animatedBg"></div>
@@ -445,6 +447,7 @@ function createAnimatedBackground() {
     bubble.addEventListener("click", (event) => {
       if (bubble.classList.contains("popped")) return;
       bubble.classList.add("popped");
+      playBubblePopSound();
 
       for (let particleIndex = 0; particleIndex < 9; particleIndex++) {
         const angle = (Math.PI * 2 * particleIndex) / 9;
@@ -466,6 +469,20 @@ function createAnimatedBackground() {
     bubbleLayer.appendChild(bubble);
   }
 
+}
+
+function playBubblePopSound() {
+  const sound = document.getElementById("bubblePopSound");
+  if (!(sound instanceof HTMLAudioElement)) {
+    console.warn("عنصر صوت انفجار الفقاعات غير موجود");
+    return;
+  }
+
+  sound.currentTime = 0;
+  const playback = sound.play();
+  if (playback && playback.catch) {
+    playback.catch((err) => console.warn("تعذر تشغيل صوت انفجار الفقاعة:", err));
+  }
 }
 
 /* ============================================================
@@ -653,7 +670,11 @@ function updateSaveButtonVisibility() {
 
 playerName.addEventListener("input", updateSaveButtonVisibility);
 
-avatarWrapper.onclick = () => avatarInput.click();
+avatarWrapper.onclick = () => {
+  if (window.confirm("هل تريد تغيير الصورة؟")) {
+    avatarInput.click();
+  }
+};
 
 avatarInput.onchange = async (e) => {
   const file = e.target.files && e.target.files[0];

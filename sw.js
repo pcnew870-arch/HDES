@@ -128,47 +128,19 @@ self.addEventListener('fetch', event => {
 
   if (event.request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
-        .then(response => {
-          if (response && response.status === 200 && response.type !== 'opaque') {
-            const copy = response.clone();
-            return caches.open(CACHE_NAME)
-              .then(cache => cache.put(event.request, copy))
-              .then(() => response);
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(event.request);
+      caches.match(event.request)
+        .then(async cached => {
           if (cached) return cached;
           const home = await caches.match('./index.html');
-          return home || new Response('الصفحة غير متاحة دون اتصال بالإنترنت.', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          });
+          return home || fetch(event.request);
         })
     );
     return;
   }
 
   event.respondWith(
-    fetch(event.request, { cache: 'no-cache' })
-      .then(response => {
-        if (!response || response.status !== 200 || response.type === 'opaque') {
-          return response;
-        }
-        const clone = response.clone();
-        return caches.open(CACHE_NAME)
-          .then(cache => cache.put(event.request, clone))
-          .then(() => response);
-      })
-      .catch(async () => {
-        const cached = await caches.match(event.request);
-        return cached || new Response('الملف غير متاح دون اتصال بالإنترنت.', {
-          status: 504,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      })
+    caches.match(event.request)
+      .then(async cached => cached || fetch(event.request))
   );
 });
 
