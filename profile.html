@@ -61,22 +61,67 @@
     100% { background-position: 0% 50%; }
   }
 
-  .animated-bg .bubble {
+  .bubble-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .bubble-layer .bubble {
     position: absolute;
+    display: block !important;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%,
-                rgba(46, 125, 50, 0.15),
-                rgba(46, 125, 50, 0.05));
-    border: 1px solid rgba(46, 125, 50, 0.1);
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    background: rgba(76, 175, 80, 0.12);
+    border: 2px solid rgba(46, 125, 50, 0.3);
+    box-shadow: none;
     animation: floatUp linear infinite;
     will-change: transform;
   }
 
+  .bubble-layer .bubble.popped {
+    animation: bubblePop 180ms ease-out forwards !important;
+    pointer-events: none;
+  }
+
+  @keyframes bubblePop {
+    to { transform: scale(0.25); opacity: 0; }
+  }
+
+  .bubble-layer .bubble-particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4caf50;
+    pointer-events: none;
+    animation: bubbleBurst 480ms ease-out forwards;
+  }
+
+  @keyframes bubbleBurst {
+    0% {
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(
+        calc(-50% + var(--particle-x)),
+        calc(-50% + var(--particle-y))
+      ) scale(0);
+      opacity: 0;
+    }
+  }
+
   @keyframes floatUp {
-    0%   { transform: translateY(100vh) scale(0.6) rotate(0deg); opacity: 0; }
-    10%  { opacity: 1; }
-    90%  { opacity: 0.8; }
-    100% { transform: translateY(-20vh) scale(1.15) rotate(180deg); opacity: 0; }
+    0%   { transform: translate3d(0, 110vh, 0) scale(0.65); opacity: 0; }
+    12%  { opacity: 0.82; }
+    35%  { transform: translate3d(18px, 55vh, 0) scale(0.82); }
+    70%  { transform: translate3d(-14px, 5vh, 0) scale(1); opacity: 0.72; }
+    100% { transform: translate3d(var(--bubble-drift), -20vh, 0) scale(1.12); opacity: 0; }
   }
 
   .top-frame {
@@ -281,8 +326,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .animated-bg .bubble,
+    .bubble-layer .bubble,
     .animated-bg { animation: none !important; }
+    .bubble-layer .bubble { display: none !important; }
   }
 </style>
 </head>
@@ -293,6 +339,7 @@
 
 <!-- 🎨 الخلفية المتحركة -->
 <div class="animated-bg" id="animatedBg"></div>
+<div class="bubble-layer" id="bubbleLayer" aria-hidden="true"></div>
 
 <div class="top-frame">
   <div class="profile-title">👤 الملف الشخصي</div>
@@ -380,20 +427,43 @@
    🎨 الخلفية المتحركة
    ============================================================ */
 function createAnimatedBackground() {
-  const bg = document.getElementById("animatedBg");
+  const bubbleLayer = document.getElementById("bubbleLayer");
+  if (!bubbleLayer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // 1️⃣ فقاعات صاعدة
-  for (let i = 0; i < 15; i++) {
+  const bubbleCount = window.matchMedia('(max-width: 768px)').matches ? 9 : 18;
+  for (let i = 0; i < bubbleCount; i++) {
     const bubble = document.createElement("div");
     bubble.className = "bubble";
-    const size = 30 + Math.random() * 100;
-    const duration = 14 + Math.random() * 20;
+    const size = 24 + Math.random() * 72;
+    const duration = 13 + Math.random() * 15;
     bubble.style.width = size + "px";
     bubble.style.height = size + "px";
     bubble.style.left = Math.random() * 100 + "%";
+    bubble.style.setProperty("--bubble-drift", (Math.random() * 100 - 50) + "px");
     bubble.style.animationDuration = duration + "s";
     bubble.style.animationDelay = -(Math.random() * duration) + "s";
-    bg.appendChild(bubble);
+    bubble.addEventListener("click", (event) => {
+      if (bubble.classList.contains("popped")) return;
+      bubble.classList.add("popped");
+
+      for (let particleIndex = 0; particleIndex < 9; particleIndex++) {
+        const angle = (Math.PI * 2 * particleIndex) / 9;
+        const distance = 28 + Math.random() * 24;
+        const particle = document.createElement("span");
+        particle.className = "bubble-particle";
+        particle.style.left = event.clientX + "px";
+        particle.style.top = event.clientY + "px";
+        particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
+        particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
+        particle.addEventListener("animationend", () => particle.remove(), { once: true });
+        bubbleLayer.appendChild(particle);
+      }
+
+    });
+    bubble.addEventListener("animationend", (event) => {
+      if (event.animationName === "bubblePop") bubble.remove();
+    });
+    bubbleLayer.appendChild(bubble);
   }
 
 }

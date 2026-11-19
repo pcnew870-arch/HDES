@@ -8,7 +8,7 @@
   --bg-page: #f0e8d8;
   --text-color: #3d3d3d;
 
-  --frame-color: #2e7d32;
+  --frame-color: #1c531f;
   --frame-height: 50px;
   --frame-text: #ffffff;
   --exit-text: #cccccc;
@@ -38,41 +38,44 @@
 html[data-theme="dark"],
 html[data-theme="dark"] body {
   color-scheme: dark;
-  --bg-page: #121a16;
+  --bg-page: #171a18;
   --text-color: #edf4ef;
-  --frame-color: #205536;
+  --frame-color: #226225;
   --frame-text: #f4fff6;
   --exit-text: #d3e2d7;
   --label-color: #e5f1e8;
-  --cream-color: #26352c;
-  --divider-color: #52665a;
-  --border-color: #394b3f;
-  --box-bg: #202b24;
-  --btn-bg: #2a382f;
+  --cream-color: #292b29;
+  --divider-color: #626862;
+  --border-color: #414641;
+  --box-bg: #242724;
+  --btn-bg: #2a2e2a;
   --btn-text: #edf4ef;
-  --btn-border: #52665a;
+  --btn-border: #555d56;
   --btn-next-bg: #286344;
   --drop-bg: #2d704b;
-  --item-bg: #286344;
+  --item-bg: #256040;
   --item-text: #ffffff;
-  --option-bg: #202b24;
-  --option-border: #52665a;
-  --option-hover: #2b3a30;
-  --option-correct: #285d3b;
+  --option-bg: #242724;
+  --option-border: #555d56;
+  --option-hover: #303630;
+  --option-correct: #204d31;
   --option-wrong: #633b3b;
 
-  --card-bg: #202b24;
-  --card-border: #394b3f;
+  --card-bg: #242724;
+  --card-border: #414641;
   --card-shadow: rgba(0,0,0,0.4);
   --desc-color: #b7c5bb;
-  --btn-bg-hover: #35463a;
-  --btn-cancel-bg: #35463a;
+  --btn-bg-hover: #354035;
+  --btn-cancel-bg: #354035;
   --btn-cancel-text: #ffffff;
   --stage-bg: #34463a;
-  --stage-completed-bg: #286344;
-  --stage-current-bg: #34764f;
+  --stage-completed-bg: #2d5a42;
+  --stage-current-bg: #2e6043;
   --stage-locked-opacity: 0.42;
   --line-color: #65796b;
+  --hadith-info-bg: #242724;
+  --hadith-info-border: #414641;
+  --hadith-info-accent: #8ab4f8;
 }
 
 html[data-theme="dark"] body {

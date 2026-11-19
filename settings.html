@@ -8,16 +8,6 @@
 <script src="reminders.js"></script>
 <link rel="stylesheet" href="m_c.css">
 
-<script>
-try {
-  if (localStorage.getItem('app_theme') === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
-} catch (error) {
-  console.warn('تعذر تحميل المظهر المحفوظ:', error);
-}
-</script>
-
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
@@ -744,11 +734,12 @@ html[data-theme="dark"] .setting-card.danger {
     <div class="setting-card">
       <div class="setting-title">🌗 مظهر التطبيق</div>
       <div class="theme-setting-row">
-        <div class="setting-desc" style="margin-bottom: 0">التبديل بين المظهر الفاتح والداكن في جميع الصفحات.</div>
-        <label class="theme-toggle" aria-label="تفعيل الوضع الداكن">
-          <input type="checkbox" id="themeToggle" role="switch" aria-label="الوضع الداكن">
-          <span class="theme-toggle-track"></span>
-        </label>
+        <div class="setting-desc" style="margin-bottom: 0">يتبع إعدادات جهازك تلقائياً، ويمكنك اختيار المظهر يدوياً.</div>
+        <select class="font-size-select" id="themeModeSelect" aria-label="مظهر التطبيق">
+          <option value="system">حسب وضع الجهاز</option>
+          <option value="light">فاتح </option>
+          <option value="dark">داكن </option>
+        </select>
       </div>
     </div>
 
@@ -760,6 +751,7 @@ html[data-theme="dark"] .setting-card.danger {
           <option value="small">صغير</option>
           <option value="medium">متوسط</option>
           <option value="large">كبير</option>
+          <option value="very-large">كبير جداً</option>
         </select>
       </div>
     </div>
@@ -820,7 +812,6 @@ html[data-theme="dark"] .setting-card.danger {
 (function() {
   const CONFIG = {
     exitUrl: "index.html",
-    exitConfirmMessage: "هل تريد الخروج؟",
     exercisesStagesKey: "exercises_stages_count",
     solvedListKey: "solved_exercises_list"
   };
@@ -832,7 +823,7 @@ html[data-theme="dark"] .setting-card.danger {
   const cancelReset    = document.getElementById('cancelReset');
   const confirmReset   = document.getElementById('confirmReset');
   const clickSound     = document.getElementById('clickSound');
-  const themeToggle    = document.getElementById('themeToggle');
+  const themeModeSelect = document.getElementById('themeModeSelect');
   const fontSizeSelect = document.getElementById('fontSizeSelect');
   const reminderList = document.getElementById('reminderList');
   const reminderSaveStatus = document.getElementById('reminderSaveStatus');
@@ -842,26 +833,21 @@ html[data-theme="dark"] .setting-card.danger {
   const suggestionStatus = document.getElementById('suggestionStatus');
   let reminderSaveTimeout = 0;
 
-  function applyTheme(theme) {
-    const isDark = theme === 'dark';
-    themeToggle.checked = isDark;
-    if (isDark) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
+  function applyThemeMode(mode) {
+    const validMode = ['system', 'light', 'dark'].includes(mode) ? mode : 'system';
+    window.applyAppThemeMode(validMode);
+    themeModeSelect.value = validMode;
   }
 
-  applyTheme(localStorage.getItem('app_theme') || 'light');
-  themeToggle.addEventListener('change', () => {
-    const theme = themeToggle.checked ? 'dark' : 'light';
-    localStorage.setItem('app_theme', theme);
-    applyTheme(theme);
+  applyThemeMode(localStorage.getItem('app_theme_mode') || 'system');
+  themeModeSelect.addEventListener('change', () => {
+    localStorage.setItem('app_theme_mode', themeModeSelect.value);
+    applyThemeMode(themeModeSelect.value);
   });
 
   window.addEventListener('storage', (event) => {
-    if (event.key === 'app_theme') {
-      applyTheme(event.newValue || 'light');
+    if (event.key === 'app_theme_mode') {
+      applyThemeMode(event.newValue || 'system');
     }
     if (event.key === 'app_font_size') {
       applyFontSize(event.newValue || 'medium');
@@ -869,7 +855,7 @@ html[data-theme="dark"] .setting-card.danger {
   });
 
   function applyFontSize(size) {
-    const validSize = ['small', 'medium', 'large'].includes(size) ? size : 'medium';
+    const validSize = ['small', 'medium', 'large', 'very-large'].includes(size) ? size : 'medium';
     window.applyAppFontSize(validSize);
     fontSizeSelect.value = validSize;
   }
@@ -1032,7 +1018,11 @@ html[data-theme="dark"] .setting-card.danger {
 
   let reminders = loadReminders();
   renderReminders();
-  if (localStorage.getItem(REMINDERS_KEY) === null || migratedDefaultReminder) saveReminders();
+  if (window.AndroidNotifications ||
+      localStorage.getItem(REMINDERS_KEY) === null ||
+      migratedDefaultReminder) {
+    saveReminders();
+  }
 
   document.getElementById('addReminderBtn').addEventListener('click', () => {
     reminders.push({
@@ -1185,9 +1175,7 @@ html[data-theme="dark"] .setting-card.danger {
 
   /* ---------- زر الخروج ---------- */
   exitBtn.addEventListener('click', () => {
-    if (confirm(CONFIG.exitConfirmMessage)) {
-      window.location.href = CONFIG.exitUrl;
-    }
+    window.location.href = CONFIG.exitUrl;
   });
 })();
 </script>
