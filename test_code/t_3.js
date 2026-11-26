@@ -134,6 +134,7 @@
     resultMsg.classList.remove('error');
 
     saveProgress();
+    if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
     showWinOverlay();
 
     setTimeout(() => {

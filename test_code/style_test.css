@@ -19,6 +19,10 @@
   --label-weight: 800;
   --label-size: 18px;
 
+  --label-box-bg: #ffffff;
+  --label-box-border: #1b3a1f;
+  --label-box-text: #1b3a1f;
+
   --divider-color: #000000;
   --divider-height: 2px;
 
@@ -115,7 +119,7 @@ body {
 .question-row {
   display: grid;
   grid-template-columns: 190px 1fr;
-  align-items: center;
+  align-items: stretch;
   gap: 14px;
   margin-bottom: 18px;
   direction: rtl;
@@ -124,10 +128,23 @@ body {
 .question-label {
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  color: var(--label-color);
-  text-align: right;
+  color: var(--label-box-text);
+  text-align: center;
   line-height: 1.3;
   letter-spacing: 0.3px;
+
+  background: var(--label-box-bg);
+  border: 2px solid var(--label-box-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 50px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  overflow: hidden;
 }
 
 .drop-slot {
@@ -253,10 +270,6 @@ body {
 }
 .result-msg.error { color: #c62828; }
 
-/* ============================================================
-   🎉 تأثير الفوز (Win Overlay)
-   ============================================================ */
-
 .win-overlay {
   position: fixed;
   inset: 0;
@@ -300,6 +313,10 @@ body {
   font-size: 34px;
   font-weight: 900;
   color: #ffffff;
+  max-width: min(90vw, 700px);
+  padding: 0 16px;
+  line-height: 1.5;
+  text-align: center;
   letter-spacing: 1px;
   text-shadow: 0 4px 16px rgba(0,0,0,0.5);
   opacity: 0;
@@ -350,7 +367,7 @@ body {
 
 @media (max-width: 480px) {
   .question-row { grid-template-columns: 130px 1fr; gap: 10px; margin-bottom: 14px; }
-  .question-label { font-size: 15px; }
+  .question-label { font-size: 15px; min-height: 44px; padding: 4px 6px; }
   .drop-slot      { height: 44px; font-size: 13px; }
   .item-slot      { height: 42px; }
   .drag-item      { height: 42px; padding: 0 14px; font-size: 13px; }
@@ -362,7 +379,7 @@ body {
 
 @media (max-width: 360px) {
   .question-row   { grid-template-columns: 110px 1fr; gap: 8px; }
-  .question-label { font-size: 14px; }
+  .question-label { font-size: 14px; min-height: 40px; padding: 3px 4px; }
   .drop-slot      { height: 40px; font-size: 12px; }
   .item-slot      { height: 38px; }
   .drag-item      { height: 38px; font-size: 12px; padding: 0 10px; }

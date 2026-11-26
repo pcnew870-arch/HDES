@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <script>
+        if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+        }
+    </script>
     <!-- ⚡ 1) تطبيق الإعدادات فوراً (الوضع الداكن + حجم الخط) -->
     <script src="stting_mc.js"></script>
 <script src="reminders.js"></script>
@@ -57,12 +62,9 @@
             overflow-x: hidden;
         }
 
-        html, body {
-            height: 100%;
-        }
-
         body {
             min-height: 100vh;
+            height: auto;
             background: var(--bg-page);
             padding-bottom: 100px;
             overflow-x: hidden;
@@ -98,7 +100,7 @@
         .bubble-layer {
             position: fixed;
             inset: 0;
-            z-index: 2;
+            z-index: 1;
             overflow: hidden;
             pointer-events: none;
         }
@@ -113,7 +115,7 @@
             background: rgba(76, 175, 80, 0.12);
             border: 2px solid rgba(46, 125, 50, 0.3);
             box-shadow: none;
-            animation: floatUp linear infinite;
+            animation: floatUp linear;
             will-change: transform;
         }
 
@@ -234,6 +236,7 @@
             max-width: 480px;
             margin: 0 auto;
             padding: var(--frame-height) var(--container-padding) 40px;
+            pointer-events: none;
         }
 
         /* ============================================================
@@ -288,6 +291,7 @@
         .stage-circle {
             width: var(--radius);
             height: var(--radius);
+            scroll-margin-top: calc(var(--frame-height) + env(safe-area-inset-top, 0px) + 12px);
             border-radius: 50%;
             background: var(--stage-bg);
             display: flex;
@@ -304,6 +308,7 @@
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
             border: 4px solid rgba(255, 255, 255, 0.18);
             z-index: 3;
+            pointer-events: auto;
         }
 
         .stage-circle:active {
@@ -503,50 +508,56 @@
 /* ============================================================
    🔊 نظام صوت الأزرار
    ============================================================ */
-(function () {
-    "use strict";
-
-    let clickSound = null;
-    let initialized = false;
-
-    function initButtonSound() {
-        if (initialized) return;
-        clickSound = document.getElementById('clickSound');
-        if (!clickSound) {
-            console.warn('⚠️ عنصر clickSound غير موجود');
-            return;
-        }
-
-        document.addEventListener('click', function (e) {
-            const target = e.target.closest('button, .stage-circle');
-            if (!target) return;
-            playClickSound();
-        }, true);
-
-        initialized = true;
+function playClickSound() {
+    const clickSound = document.getElementById("clickSound");
+    if (!(clickSound instanceof HTMLAudioElement)) {
+        console.warn("عنصر clickSound غير موجود");
+        return Promise.resolve();
     }
 
-    function playClickSound() {
-        if (!clickSound) return;
+    return new Promise(function (resolve) {
+        let finished = false;
+        let timer;
+
+        function finishPlayback() {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            clickSound.removeEventListener("ended", finishPlayback);
+            resolve();
+        }
+
+        clickSound.addEventListener("ended", finishPlayback, { once: true });
+        const duration = Number.isFinite(clickSound.duration) && clickSound.duration > 0
+            ? clickSound.duration * 1000 + 100
+            : 800;
+        timer = setTimeout(finishPlayback, Math.min(Math.max(duration, 250), 1200));
+
         try {
             clickSound.pause();
             clickSound.currentTime = 0;
-            const promise = clickSound.play();
-            if (promise && promise.catch) {
-                promise.catch(function (err) {
-                    console.warn('تعذر تشغيل صوت الزر:', err);
+            const playback = clickSound.play();
+            if (playback && playback.catch) {
+                playback.catch(function (err) {
+                    console.warn("تعذر تشغيل صوت الزر:", err);
+                    finishPlayback();
                 });
             }
         } catch (err) {
-            console.warn('خطأ في تشغيل الصوت:', err);
+            console.warn("خطأ في تشغيل الصوت:", err);
+            finishPlayback();
         }
-    }
+    });
+}
 
-    if (document.readyState === 'complete') {
-        initButtonSound();
-    } else {
-        window.addEventListener('load', initButtonSound);
-    }
+(function () {
+    "use strict";
+
+    document.addEventListener("click", function (e) {
+        const target = e.target.closest("button, .stage-circle");
+        if (!target || target.matches(".stage-circle")) return;
+        playClickSound();
+    }, true);
 })();
 
 /* ============================================================
@@ -561,41 +572,45 @@ function createAnimatedBackground() {
 
     const bubbleCount = window.matchMedia('(max-width: 768px)').matches ? 9 : 18;
     for (let i = 0; i < bubbleCount; i++) {
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        const size = 24 + Math.random() * 72;
-        const duration = 13 + Math.random() * 15;
-        bubble.style.width = size + "px";
-        bubble.style.height = size + "px";
-        bubble.style.left = Math.random() * 100 + "%";
-        bubble.style.setProperty("--bubble-drift", (Math.random() * 100 - 50) + "px");
-        bubble.style.animationDuration = duration + "s";
-        bubble.style.animationDelay = -(Math.random() * duration) + "s";
-        bubble.addEventListener("click", (event) => {
-            if (bubble.classList.contains("popped")) return;
-            bubble.classList.add("popped");
-            playBubblePopSound();
-
-            for (let particleIndex = 0; particleIndex < 9; particleIndex++) {
-                const angle = (Math.PI * 2 * particleIndex) / 9;
-                const distance = 28 + Math.random() * 24;
-                const particle = document.createElement("span");
-                particle.className = "bubble-particle";
-                particle.style.left = event.clientX + "px";
-                particle.style.top = event.clientY + "px";
-                particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
-                particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
-                particle.addEventListener("animationend", () => particle.remove(), { once: true });
-                bubbleLayer.appendChild(particle);
-            }
-
-        });
-        bubble.addEventListener("animationend", (event) => {
-            if (event.animationName === "bubblePop") bubble.remove();
-        });
-        bubbleLayer.appendChild(bubble);
+        createBubble(bubbleLayer, true);
     }
+}
 
+function createBubble(bubbleLayer, staggerInitialBubbles = false) {
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    const size = 28 + Math.random() * 78;
+    const duration = 13 + Math.random() * 15;
+    bubble.style.width = size + "px";
+    bubble.style.height = size + "px";
+    bubble.style.left = Math.random() * 100 + "%";
+    bubble.style.setProperty("--bubble-drift", (Math.random() * 100 - 50) + "px");
+    bubble.style.animationDuration = duration + "s";
+    bubble.style.animationDelay = staggerInitialBubbles ? -(Math.random() * duration) + "s" : "0s";
+    bubble.addEventListener("click", (event) => {
+        if (bubble.classList.contains("popped")) return;
+        bubble.classList.add("popped");
+        playBubblePopSound();
+
+        for (let particleIndex = 0; particleIndex < 9; particleIndex++) {
+            const angle = (Math.PI * 2 * particleIndex) / 9;
+            const distance = 28 + Math.random() * 24;
+            const particle = document.createElement("span");
+            particle.className = "bubble-particle";
+            particle.style.left = event.clientX + "px";
+            particle.style.top = event.clientY + "px";
+            particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
+            particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
+            particle.addEventListener("animationend", () => particle.remove(), { once: true });
+            bubbleLayer.appendChild(particle);
+        }
+    });
+    bubble.addEventListener("animationend", (event) => {
+        if (event.animationName !== "bubblePop" && event.animationName !== "floatUp") return;
+        bubble.remove();
+        createBubble(bubbleLayer);
+    });
+    bubbleLayer.appendChild(bubble);
 }
 
 function playBubblePopSound() {
@@ -770,6 +785,8 @@ function buildStages() {
    🖱️ معالج الضغط على مرحلة
    ============================================================ */
 function handleStageClick(index, state, popup) {
+    const soundFinished = playClickSound();
+
     if (popup) {
         popup.classList.add("show");
         clearTimeout(popup._timer);
@@ -779,19 +796,21 @@ function handleStageClick(index, state, popup) {
     }
 
     if (state === "locked") {
-        setTimeout(function () {
+        soundFinished.then(function () {
             alert("🔒 هذه المرحلة مقفلة");
-        }, 200);
+        });
         return;
     }
 
     const link = CONFIG.stageLinks[index];
     if (link) {
-        window.location.href = link;
+        soundFinished.then(function () {
+            window.location.href = link;
+        });
     } else {
-        setTimeout(function () {
+        soundFinished.then(function () {
             alert("⚠️ لا توجد صفحة للمرحلة " + index);
-        }, 200);
+        });
     }
 }
 
@@ -855,21 +874,24 @@ function cubicBezier(p0, p1, p2, p3, t) {
 }
 
 /* ============================================================
-   🎯 التمرير للمرحلة الحالية
+   🎯 التمرير لآخر مرحلة مكتملة
    ============================================================ */
-function scrollToCurrentStage() {
-    const currentCircle = document.querySelector(".stage-circle.current");
+function scrollToLastCompletedStage() {
+    const completedCount = Math.min(getCompletedCount(), CONFIG.totalStages);
+    const targetIndex = Math.max(1, completedCount);
+    const scrollContainer = document.scrollingElement || document.documentElement;
+    const targetCircle = document.querySelector(
+        '.stage-circle[data-index="' + targetIndex + '"]'
+    );
 
-    if (!currentCircle) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!targetCircle) {
+        scrollContainer.scrollTop = 0;
         return;
     }
 
-    const rect = currentCircle.getBoundingClientRect();
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    const targetY = rect.top + scrollTop - (window.innerHeight / 2) + (rect.height / 2);
-
-    window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+    const targetTop = targetCircle.getBoundingClientRect().top + scrollContainer.scrollTop;
+    const headerHeight = document.querySelector(".top-frame").getBoundingClientRect().height;
+    scrollContainer.scrollTop = Math.max(0, targetTop - headerHeight - 12);
 }
 
 /* ============================================================
@@ -877,9 +899,7 @@ function scrollToCurrentStage() {
    ============================================================ */
 createAnimatedBackground();
 buildStages();
-
-// التمرير للمرحلة الحالية بعد اكتمال الرسم
-setTimeout(scrollToCurrentStage, 500);
+scrollToLastCompletedStage();
 
 /* ============================================================
    🔄 إعادة الرسم عند تغيير الحجم أو الاتجاه
@@ -904,7 +924,7 @@ window.addEventListener("orientationchange", function () {
 window.addEventListener("stageCompleted", function (e) {
     console.log("🎯 اكتملت المرحلة:", e.detail);
     buildStages();
-    setTimeout(scrollToCurrentStage, 300);
+    scrollToLastCompletedStage();
 });
 </script>
 

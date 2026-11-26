@@ -4,6 +4,147 @@
    ضعه في <head> قبل أي CSS أو سكربت آخر
    ============================================================ */
 (function() {
+  const lastVisitKey = 'app_last_visit_date';
+  const visitStreakKey = 'app_visit_streak';
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+
+  try {
+    const lastVisit = localStorage.getItem(lastVisitKey);
+    if (lastVisit !== today) {
+      let streak = 1;
+      if (lastVisit) {
+        const [year, month, day] = lastVisit.split('-').map(Number);
+        const previousDate = new Date(year, month - 1, day);
+        const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const dayDifference = Math.round((todayDate - previousDate) / 86400000);
+        if (dayDifference === 1) {
+          streak = Math.max(1, Number(localStorage.getItem(visitStreakKey)) || 0) + 1;
+        }
+      }
+
+      localStorage.setItem(lastVisitKey, today);
+      localStorage.setItem(visitStreakKey, String(streak));
+    }
+  } catch (error) {
+    console.warn('تعذر تسجيل أيام زيارة التطبيق:', error);
+  }
+
+  const achievementStorageKey = 'app_notified_achievements';
+  const pendingAchievementToastKey = 'app_pending_achievement_toast';
+  const achievementDefinitions = [
+    { id: 'first-hadith', title: 'حفظ أول حديث', complete: progress => progress.lessons >= 1 },
+    { id: 'three-hadiths', title: 'حفظ 3 أحاديث', complete: progress => progress.lessons >= 3 },
+    { id: 'all-hadiths', title: 'حفظ جميع الأحاديث', complete: progress => progress.lessons >= 7 },
+    { id: 'first-exercise', title: 'حل أول تمرين', complete: progress => progress.exercises >= 1 },
+    { id: 'ten-stages', title: 'إنجاز 10 مراحل', complete: progress => progress.total >= 10 },
+    { id: 'three-day-streak', title: 'الدخول 3 أيام متتالية', complete: progress => progress.visitStreak >= 3 },
+    { id: 'seven-day-streak', title: 'الدخول 7 أيام متتالية', complete: progress => progress.visitStreak >= 7 }
+  ];
+
+  function getAchievementProgress() {
+    function readList(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        console.warn('تعذر قراءة تقدم الإنجازات:', error);
+        return [];
+      }
+    }
+
+    const lessons = readList('solved_lessons_list');
+    const exercises = readList('solved_exercises_list');
+    return {
+      lessons: new Set(lessons).size,
+      exercises: new Set(exercises).size,
+      total: new Set(lessons).size + new Set(exercises).size,
+      visitStreak: Number(localStorage.getItem(visitStreakKey)) || 0
+    };
+  }
+
+  function getCompletedAchievementIds() {
+    const progress = getAchievementProgress();
+    return achievementDefinitions
+      .filter(achievement => achievement.complete(progress))
+      .map(achievement => achievement.id);
+  }
+
+  function displayAchievementToast(message) {
+    const toast = document.createElement('div');
+    toast.id = 'achievementToast';
+    toast.className = 'achievement-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 350);
+    }, 4500);
+  }
+
+  try {
+    if (localStorage.getItem(achievementStorageKey) === null) {
+      localStorage.setItem(achievementStorageKey, JSON.stringify(getCompletedAchievementIds()));
+    }
+  } catch (error) {
+    console.warn('تعذر تهيئة إشعارات الإنجازات:', error);
+  }
+
+  window.notifyNewAchievements = function() {
+    try {
+      const completedIds = getCompletedAchievementIds();
+      const notifiedIds = JSON.parse(localStorage.getItem(achievementStorageKey) || '[]');
+      const safeNotifiedIds = Array.isArray(notifiedIds) ? notifiedIds : [];
+      const newlyCompleted = achievementDefinitions.filter(achievement =>
+        completedIds.includes(achievement.id) && !safeNotifiedIds.includes(achievement.id)
+      );
+
+      if (newlyCompleted.length === 0) return;
+
+      localStorage.setItem(
+        achievementStorageKey,
+        JSON.stringify([...new Set([...safeNotifiedIds, ...newlyCompleted.map(item => item.id)])])
+      );
+
+      const message = newlyCompleted.length === 1
+        ? `🏆 إنجاز جديد! لقد حققت إنجاز «${newlyCompleted[0].title}»`
+        : `🏆 إنجازات جديدة! ${newlyCompleted.map(item => `«${item.title}»`).join('، ')}`;
+      localStorage.setItem(pendingAchievementToastKey, message);
+    } catch (error) {
+      console.error('تعذر عرض إشعار الإنجاز:', error);
+    }
+  };
+
+  function showPendingAchievementToast() {
+    try {
+      const message = localStorage.getItem(pendingAchievementToastKey);
+      if (!message) return;
+      localStorage.removeItem(pendingAchievementToastKey);
+      displayAchievementToast(message);
+    } catch (error) {
+      console.error('تعذر استعادة إشعار الإنجاز:', error);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      showPendingAchievementToast();
+      window.notifyNewAchievements();
+      showPendingAchievementToast();
+    }, { once: true });
+  } else {
+    showPendingAchievementToast();
+    window.notifyNewAchievements();
+    showPendingAchievementToast();
+  }
+
   const themeModeKey = 'app_theme_mode';
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const fontScales = {

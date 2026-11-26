@@ -19,6 +19,7 @@ const hadithExplanation = document.getElementById('hadithExplanation');
 /* 🎧 عناصر الصوت */
 const listenBtn  = document.getElementById('listenBtn');
 const slideAudio = document.getElementById('slideAudio');
+let speechUtterance = null;
 
 const totalPages = CONFIG.slides.length;
 
@@ -95,6 +96,7 @@ function loadSlideAudio(src) {
     slideAudio.pause();
     slideAudio.currentTime = 0;
   } catch(_) {}
+  stopSpeech();
 
   slideAudio.src = src || "";
 
@@ -117,16 +119,48 @@ function updateListenBtn(isPlaying) {
   }
 }
 
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  speechUtterance = null;
+}
+
+function startSpeech(text) {
+  if (!('speechSynthesis' in window) || !text) {
+    updateListenBtn(false);
+    return;
+  }
+
+  stopSpeech();
+  speechUtterance = new SpeechSynthesisUtterance(text);
+  speechUtterance.lang = 'ar-SA';
+  speechUtterance.rate = 0.85;
+  speechUtterance.onend = () => {
+    speechUtterance = null;
+    updateListenBtn(false);
+  };
+  window.speechSynthesis.speak(speechUtterance);
+  updateListenBtn(true);
+}
+
 /* 🖱️ زر الاستماع: تشغيل / إيقاف */
 listenBtn.onclick = () => {
   if (!slideAudio.src) return;
 
-  if (slideAudio.paused) {
-    slideAudio.play().catch(() => {});
-    updateListenBtn(true);
-  } else {
-    slideAudio.pause();
+  if (speechUtterance) {
+    stopSpeech();
     updateListenBtn(false);
+  } else if (!slideAudio.paused) {
+    slideAudio.pause();
+    stopSpeech();
+    updateListenBtn(false);
+  } else {
+    slideAudio.play().then(() => {
+      updateListenBtn(true);
+    }).catch(() => {
+      startSpeech(CONFIG.slides[currentIndex].text);
+    });
   }
 };
 
@@ -201,6 +235,7 @@ nextBtn.onclick = () => {
 
     /* 🏆 سجّل الدرس كمكتمل */
     markLessonAsSolved(CONFIG.lessonId);
+    if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
 
     /* 🏁 انتقل */
     window.location.href = CONFIG.finishRedirectUrl;

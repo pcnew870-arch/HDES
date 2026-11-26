@@ -467,6 +467,10 @@ body {
   font-size: var(--font-win-text);
   font-weight: 900;
   color: #ffffff;
+  max-width: min(90vw, 700px);
+  padding: 0 16px;
+  line-height: 1.5;
+  text-align: center;
   letter-spacing: 1px;
   text-shadow: 0 4px 16px rgba(0,0,0,0.5);
   opacity: 0;
