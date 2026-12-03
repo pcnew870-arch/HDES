@@ -493,6 +493,7 @@ const CONFIG = {
         setTimeout(() => {
           resultMsg.textContent = CONFIG.successMessage;
           saveProgress();
+          if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
           showWinOverlay();
           setTimeout(() => {
             if (CONFIG.successRedirectUrl) {

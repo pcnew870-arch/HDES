@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="stting_mc.js"></script>
+<script src="reminders.js"></script>
+<link rel="stylesheet" href="m_c.css">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قالب الدرس</title>
+<link rel="stylesheet" href="losson_code/losson.css">
+</head>
+<body>
+
+<!-- 🟢 الشريط العلوي -->
+<div class="top-frame">
+  <div class="lesson-name" id="lessonName">—</div>
+  <button class="exit-btn" id="exitBtn">&gt;</button>
+</div>
+
+<!-- 📄 محتوى الصفحة -->
+<div class="page-wrapper">
+  <div class="content-wrapper">
+    <img id="slideImage" class="slide-image" src="" alt="صورة">
+    <div class="text-box">
+      <div class="page-number" id="pageNumber">صفحة 1</div>
+      <p class="slide-text" id="slideText">—</p>
+
+      <!-- 🔊 زر الاستماع -->
+      <button class="listen-btn" id="listenBtn" type="button">
+        <span class="listen-icon">🔊</span>
+        <span class="listen-label">اسمع</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ✅ نص متغير حسب الصفحة -->
+  <div class="final-message" id="finalMessage"></div>
+</div>
+
+<!-- 🎛️ أزرار التنقل -->
+<div class="fixed-actions">
+  <button class="nav-btn prev" id="prevBtn">→ السابق</button>
+  <button class="nav-btn next" id="nextBtn">التالي ←</button>
+</div>
+
+<div class="bottom-frame"></div>
+
+<!-- 🎉 طبقة الفوز -->
+<div class="win-overlay" id="winOverlay">
+  <div class="win-rings"></div>
+  <div class="win-rings delay"></div>
+  <div class="win-icon">🏆</div>
+  <div class="win-text">أحسنت!</div>
+</div>
+
+<!-- 🎧 عنصر صوت الصفحة -->
+<audio id="slideAudio" preload="auto"></audio>
+
+<!-- 🔊 صوت الأزرار -->
+<audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
+
+<!-- ⚙️ الإعدادات (CONFIG) -->
+<script>
+const CONFIG = {
+  lessonName: "الحديث 8",
+  lessonId: "lesson_8",
+  stageNumber: 1,
+
+  exitUrl: "stages.html",
+  exitConfirmMessage: "هل تريد الخروج من الدرس؟",
+
+  finishButtonText: "✅ انتهى الدرس",
+  finishRedirectUrl: "stages.html",
+
+  /* 🎉 إعدادات الفوز */
+  winText: "أحسنت! 🎉",
+  winDuration: 2000,
+
+  lessonsStagesKey: "lessons_stages_count",
+  solvedListKey:    "solved_lessons_list",
+
+  slides: [ { id: 1, image: "", text: "", audio: "", footer: "" } ]
+};
+</script>
+
+<!-- 🚀 سكربت الدرس -->
+<script src="losson_code/losson.js"></script>
+
+</body>
+</html>

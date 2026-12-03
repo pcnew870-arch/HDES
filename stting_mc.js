@@ -34,6 +34,24 @@
     console.warn('تعذر تسجيل أيام زيارة التطبيق:', error);
   }
 
+  try {
+    const visitDatesKey = 'app_visit_dates';
+    const trackingStartedKey = 'app_visit_tracking_started';
+    const savedDates = JSON.parse(localStorage.getItem(visitDatesKey) || '[]');
+    const visitDates = Array.isArray(savedDates)
+      ? savedDates.filter(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date))
+      : [];
+    if (!localStorage.getItem(trackingStartedKey)) {
+      localStorage.setItem(trackingStartedKey, today);
+    }
+    if (!visitDates.includes(today)) {
+      visitDates.push(today);
+    }
+    localStorage.setItem(visitDatesKey, JSON.stringify(visitDates.sort().slice(-400)));
+  } catch (error) {
+    console.warn('تعذر حفظ سجل أيام الزيارة:', error);
+  }
+
   const achievementStorageKey = 'app_notified_achievements';
   const pendingAchievementToastKey = 'app_pending_achievement_toast';
   const achievementDefinitions = [

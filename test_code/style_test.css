@@ -30,6 +30,19 @@
   --reset-text: #ffffff;
 }
 
+html[data-theme="dark"] {
+  --label-box-bg: #242724;
+  --label-box-border: #555d56;
+  --label-box-text: #edf4ef;
+  --divider-color: #626862;
+}
+
+html[data-theme="dark"] .nav-btn:not(.reset):not(.check) {
+  background: var(--btn-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
 html, body { height: 100%; }
 body {
   min-height: 100vh;

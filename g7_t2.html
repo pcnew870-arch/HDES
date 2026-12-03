@@ -237,6 +237,50 @@ body {
 }
 .result-msg.error { color: #c62828; }
 
+html[data-theme="dark"] {
+  --item-bg: #256040;
+  --label-color: #e5f1e8;
+  --build-text-color: #9ecbff;
+  --answer-text-color: #a9c9ff;
+  --answer-bg-color: #263b50;
+}
+
+html[data-theme="dark"] .story-box,
+html[data-theme="dark"] .build-box {
+  background: #242724;
+  border-color: #414641;
+  color: var(--label-color);
+}
+
+html[data-theme="dark"] .build-box.ok {
+  background: #204d31;
+  border-color: #5da878;
+}
+
+html[data-theme="dark"] .build-box .letter-text {
+  color: var(--build-text-color);
+}
+
+html[data-theme="dark"] .letters-pool {
+  background: rgba(255,255,255,0.06);
+  border-color: #555d56;
+}
+
+html[data-theme="dark"] .drop-slot {
+  background: rgba(45,112,75,0.28);
+  border-color: #5da878;
+  color: #9fcba9;
+}
+
+html[data-theme="dark"] .drop-slot.filled {
+  background: var(--answer-bg-color);
+  border-color: var(--answer-text-color);
+  color: #d7e6ff;
+}
+
+html[data-theme="dark"] .divider { background: #626862; }
+html[data-theme="dark"] .result-msg.error { color: #ff8a80; }
+
 /* ============================================================
    🎉 تأثير الفوز — قصاصات ورق من الأطراف السفلية
    ============================================================ */
@@ -494,6 +538,7 @@ const CONFIG = {
         setTimeout(() => {
           resultMsg.textContent = CONFIG.successMessage;
           saveProgress();
+          if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
           showWinOverlay();
           setTimeout(() => {
             if (CONFIG.successRedirectUrl) {

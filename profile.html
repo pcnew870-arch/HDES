@@ -317,6 +317,64 @@
     box-shadow: 0 4px 18px rgba(0,0,0,0.06);
   }
 
+  .attendance-section {
+    margin-top: 24px;
+    padding: 18px;
+    background: var(--box-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+  }
+
+  .attendance-heading {
+    margin-bottom: 16px;
+    color: var(--text-color);
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .attendance-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .attendance-day {
+    min-width: 0;
+    padding: 10px 4px;
+    background: rgba(46,125,50,0.06);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .attendance-day-name,
+  .attendance-day-date,
+  .attendance-day-status {
+    display: block;
+  }
+
+  .attendance-day-name {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .attendance-day-date {
+    margin: 5px 0;
+    color: #777;
+    font-size: 11px;
+  }
+
+  .attendance-day-status {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .attendance-day.visited .attendance-day-status { color: #2e7d32; }
+  .attendance-day.missed .attendance-day-status { color: #c62828; }
+  .attendance-day.untracked .attendance-day-status,
+  .attendance-day.upcoming .attendance-day-status { color: #777; }
+
   .achievements-heading {
     margin-bottom: 16px;
     color: var(--text-color);
@@ -426,6 +484,11 @@
     .stat-badge { font-size: 10px; padding: 3px 9px; right: 10px; }
     .stat-label { font-size: 11px; }
     .achievements-section { padding: 14px 10px; }
+    .attendance-section { padding: 14px 10px; }
+    .attendance-grid { gap: 5px; }
+    .attendance-day { padding: 8px 2px; }
+    .attendance-day-name, .attendance-day-status { font-size: 10px; }
+    .attendance-day-date { font-size: 10px; }
     .achievements-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .achievement-image { height: 96px; }
     .achievement-name { font-size: 13px; }
@@ -493,6 +556,11 @@
         <div class="stat-label">  الأحاديث المنتهية</div>
       </div>
     </div>
+
+    <section class="attendance-section" aria-labelledby="attendanceHeading">
+      <h2 class="attendance-heading" id="attendanceHeading">📅 سجل الدخول لهذا الأسبوع</h2>
+      <div class="attendance-grid" id="attendanceGrid" aria-live="polite"></div>
+    </section>
 
     <section class="achievements-section" aria-labelledby="achievementsHeading">
       <h2 class="achievements-heading" id="achievementsHeading">🏅 الإنجازات</h2>
@@ -976,6 +1044,73 @@ function renderAchievements() {
   });
 }
 
+function renderAttendance() {
+  const grid = document.getElementById("attendanceGrid");
+  if (!grid) return;
+
+  let visitDates = [];
+  let trackingStarted = "";
+  try {
+    const savedDates = JSON.parse(localStorage.getItem("app_visit_dates") || "[]");
+    if (Array.isArray(savedDates)) {
+      visitDates = savedDates.filter(date =>
+        typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      );
+    }
+    const savedTrackingStarted = localStorage.getItem("app_visit_tracking_started");
+    if (savedTrackingStarted && /^\d{4}-\d{2}-\d{2}$/.test(savedTrackingStarted)) {
+      trackingStarted = savedTrackingStarted;
+    }
+  } catch (error) {
+    console.error("تعذر قراءة سجل أيام الزيارة:", error);
+  }
+
+  const today = new Date();
+  const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (!trackingStarted) {
+    trackingStarted = [
+      todayDate.getFullYear(),
+      String(todayDate.getMonth() + 1).padStart(2, "0"),
+      String(todayDate.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+  const daysSinceSaturday = (todayDate.getDay() + 1) % 7;
+  const weekStart = new Date(todayDate);
+  weekStart.setDate(todayDate.getDate() - daysSinceSaturday);
+  const weekDays = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+
+  grid.replaceChildren();
+  weekDays.forEach((dayName, index) => {
+    const date = new Date(weekStart);
+    date.setDate(weekStart.getDate() + index);
+    const dateKey = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+    const visited = visitDates.includes(dateKey);
+    const upcoming = date > todayDate;
+    const untracked = dateKey < trackingStarted;
+    const day = document.createElement("div");
+    day.className = `attendance-day ${visited ? "visited" : upcoming ? "upcoming" : untracked ? "untracked" : "missed"}`;
+
+    const name = document.createElement("span");
+    name.className = "attendance-day-name";
+    name.textContent = dayName;
+
+    const dayDate = document.createElement("span");
+    dayDate.className = "attendance-day-date";
+    dayDate.textContent = `${date.getDate()}/${date.getMonth() + 1}`;
+
+    const status = document.createElement("span");
+    status.className = "attendance-day-status";
+    status.textContent = visited ? "✓ دخل" : upcoming ? "— قادم" : untracked ? "— غير مسجل" : "✗ لم يدخل";
+    day.setAttribute("aria-label", `${dayName} ${dayDate.textContent}: ${status.textContent}`);
+    day.append(name, dayDate, status);
+    grid.appendChild(day);
+  });
+}
+
 /* ============================================================
    🚀 التشغيل
    ============================================================ */
@@ -985,6 +1120,7 @@ async function refreshStats() {
 
   const totalStages = getTotalStages();
   document.getElementById("stagesCount").textContent = totalStages;
+  renderAttendance();
   renderAchievements();
 
   console.log("📚 الدروس المنتهية:", lessonsCount);
