@@ -375,6 +375,64 @@
   .attendance-day.untracked .attendance-day-status,
   .attendance-day.upcoming .attendance-day-status { color: #777; }
 
+  .attendance-chart-section {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .attendance-chart-heading {
+    margin-bottom: 14px;
+    color: var(--text-color);
+    font-size: 17px;
+    text-align: center;
+  }
+
+  .attendance-chart {
+    display: grid;
+    gap: 12px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .attendance-chart-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .attendance-chart-track {
+    height: 14px;
+    overflow: hidden;
+    background: rgba(46,125,50,0.08);
+    border-radius: 999px;
+  }
+
+  .attendance-chart-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.3s ease;
+  }
+
+  .attendance-chart-fill.visited { background: #2e7d32; }
+  .attendance-chart-fill.missed { background: #c62828; }
+
+  .attendance-chart-count {
+    color: var(--text-color);
+    text-align: center;
+  }
+
+  .attendance-chart-summary {
+    margin-top: 12px;
+    color: #777;
+    font-size: 12px;
+    text-align: center;
+  }
+
   .achievements-heading {
     margin-bottom: 16px;
     color: var(--text-color);
@@ -560,6 +618,26 @@
     <section class="attendance-section" aria-labelledby="attendanceHeading">
       <h2 class="attendance-heading" id="attendanceHeading">📅 سجل الدخول لهذا الأسبوع</h2>
       <div class="attendance-grid" id="attendanceGrid" aria-live="polite"></div>
+      <div class="attendance-chart-section" aria-labelledby="attendanceChartHeading">
+        <h3 class="attendance-chart-heading" id="attendanceChartHeading">📊 ملخص الدخول الأسبوعي</h3>
+        <div class="attendance-chart" id="attendanceChart" aria-live="polite">
+          <div class="attendance-chart-row">
+            <span>دخل</span>
+            <div class="attendance-chart-track" id="attendanceVisitedTrack" role="progressbar" aria-label="أيام الدخول">
+              <div class="attendance-chart-fill visited" id="attendanceVisitedBar"></div>
+            </div>
+            <strong class="attendance-chart-count" id="attendanceVisitedCount">0</strong>
+          </div>
+          <div class="attendance-chart-row">
+            <span>لم يدخل</span>
+            <div class="attendance-chart-track" id="attendanceMissedTrack" role="progressbar" aria-label="أيام عدم الدخول">
+              <div class="attendance-chart-fill missed" id="attendanceMissedBar"></div>
+            </div>
+            <strong class="attendance-chart-count" id="attendanceMissedCount">0</strong>
+          </div>
+        </div>
+        <p class="attendance-chart-summary" id="attendanceChartSummary"></p>
+      </div>
     </section>
 
     <section class="achievements-section" aria-labelledby="achievementsHeading">
@@ -1050,6 +1128,8 @@ function renderAttendance() {
 
   let visitDates = [];
   let trackingStarted = "";
+  let visitedCount = 0;
+  let missedCount = 0;
   try {
     const savedDates = JSON.parse(localStorage.getItem("app_visit_dates") || "[]");
     if (Array.isArray(savedDates)) {
@@ -1091,6 +1171,8 @@ function renderAttendance() {
     const visited = visitDates.includes(dateKey);
     const upcoming = date > todayDate;
     const untracked = dateKey < trackingStarted;
+    if (visited) visitedCount++;
+    else if (!upcoming && !untracked) missedCount++;
     const day = document.createElement("div");
     day.className = `attendance-day ${visited ? "visited" : upcoming ? "upcoming" : untracked ? "untracked" : "missed"}`;
 
@@ -1109,6 +1191,29 @@ function renderAttendance() {
     day.append(name, dayDate, status);
     grid.appendChild(day);
   });
+
+  const trackedDays = visitedCount + missedCount;
+  const maxValue = Math.max(trackedDays, 1);
+  const visitedBar = document.getElementById("attendanceVisitedBar");
+  const missedBar = document.getElementById("attendanceMissedBar");
+  const visitedTrack = document.getElementById("attendanceVisitedTrack");
+  const missedTrack = document.getElementById("attendanceMissedTrack");
+  const summary = document.getElementById("attendanceChartSummary");
+  if (!visitedBar || !missedBar || !visitedTrack || !missedTrack || !summary) return;
+
+  visitedBar.style.width = `${trackedDays ? (visitedCount / trackedDays) * 100 : 0}%`;
+  missedBar.style.width = `${trackedDays ? (missedCount / trackedDays) * 100 : 0}%`;
+  visitedTrack.setAttribute("aria-valuemin", "0");
+  visitedTrack.setAttribute("aria-valuemax", String(maxValue));
+  visitedTrack.setAttribute("aria-valuenow", String(visitedCount));
+  missedTrack.setAttribute("aria-valuemin", "0");
+  missedTrack.setAttribute("aria-valuemax", String(maxValue));
+  missedTrack.setAttribute("aria-valuenow", String(missedCount));
+  document.getElementById("attendanceVisitedCount").textContent = String(visitedCount);
+  document.getElementById("attendanceMissedCount").textContent = String(missedCount);
+  summary.textContent = trackedDays
+    ? `من أصل ${trackedDays} أيام مسجلة هذا الأسبوع`
+    : "لا توجد أيام مسجلة هذا الأسبوع بعد";
 }
 
 /* ============================================================

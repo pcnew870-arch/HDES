@@ -64,6 +64,7 @@
 
   /* ---------- ✅ تحديث حالة الفراغات والمخزون ---------- */
   function updateSlotsState() {
+    fitDropSlotText();
     document.querySelectorAll('.drop-slot').forEach(slot => {
       if (slot.querySelector('.drag-item')) {
         slot.classList.add('filled');
@@ -77,6 +78,20 @@
         slot.classList.remove('taken');
       } else {
         slot.classList.add('taken');
+      }
+    });
+  }
+
+  function fitDropSlotText() {
+    document.querySelectorAll('.drop-slot .drag-item').forEach(dragEl => {
+      dragEl.style.fontSize = '24px';
+
+      for (let fontSize = 24; fontSize >= 12; fontSize -= 1) {
+        dragEl.style.fontSize = fontSize + 'px';
+        if (dragEl.scrollWidth <= dragEl.clientWidth &&
+            dragEl.scrollHeight <= dragEl.clientHeight) {
+          break;
+        }
       }
     });
   }
@@ -226,6 +241,7 @@
 
   // 🎯 مستمع واحد على منطقة المحتوى
   document.querySelector('.page-wrapper').addEventListener('click', handleClick);
+  window.addEventListener('resize', fitDropSlotText);
 
   /* ---------- تشغيل ---------- */
   render();

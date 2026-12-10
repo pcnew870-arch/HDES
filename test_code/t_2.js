@@ -58,6 +58,7 @@
 
   /* ---------- تحديث الحالة ---------- */
   function updateSlotsState() {
+    fitDropSlotText();
     document.querySelectorAll('.drop-slot').forEach(slot => {
       slot.classList.remove('correct', 'wrong');
       if (slot.querySelector('.drag-item')) {
@@ -72,6 +73,20 @@
         slot.classList.remove('taken');
       } else {
         slot.classList.add('taken');
+      }
+    });
+  }
+
+  function fitDropSlotText() {
+    document.querySelectorAll('.drop-slot .drag-item').forEach(dragEl => {
+      dragEl.style.fontSize = '24px';
+
+      for (let fontSize = 24; fontSize >= 12; fontSize -= 1) {
+        dragEl.style.fontSize = fontSize + 'px';
+        if (dragEl.scrollWidth <= dragEl.clientWidth &&
+            dragEl.scrollHeight <= dragEl.clientHeight) {
+          break;
+        }
       }
     });
   }
@@ -241,6 +256,7 @@
 
   // ✅ استخدم capture: true لضمان التقاط النقرات حتى لو حصل تعارض
   document.querySelector('.page-wrapper').addEventListener('click', handleClick, true);
+  window.addEventListener('resize', fitDropSlotText);
 
   /* ---------- تشغيل ---------- */
   render();
