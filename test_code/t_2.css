@@ -251,13 +251,10 @@ body {
   width: 100%;
   padding: 0 8px;
   border-radius: 6px;
-  font-size: 24px;
-  line-height: 1.25;
+  font-size: 16px;
   margin: 0;
   box-shadow: none;
   cursor: pointer;
-  white-space: nowrap;
-  text-overflow: clip;
 }
 
 .drop-slot .drag-item:hover {
@@ -352,7 +349,7 @@ body {
   .sentence-box { font-size: 16px; padding: 12px 16px; }
   .item-slot { height: 42px; }
   .drag-item { height: 42px; padding: 0 10px; font-size: 12px; }
-  .drop-slot .drag-item { font-size: 11px; padding: 0 4px; }
+  .drop-slot .drag-item { font-size: 12px; padding: 0 4px; }
   .items-pool { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
   .win-icon { font-size: 78px; }
   .win-text { font-size: 26px; }
@@ -362,6 +359,6 @@ body {
   .slots-grid { gap: 6px; }
   .slots-grid .drop-slot { height: 46px; font-size: 11px; padding: 3px; }
   .drag-item { height: 38px; font-size: 11px; padding: 0 8px; }
-  .drop-slot .drag-item { font-size: 10px; }
+  .drop-slot .drag-item { font-size: 11px; }
   .items-pool { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
 }

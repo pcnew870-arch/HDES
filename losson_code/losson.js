@@ -6,7 +6,6 @@ document.getElementById('lessonName').textContent = CONFIG.lessonName;
 
 const img        = document.getElementById('slideImage');
 const textEl     = document.getElementById('slideText');
-const pageNumEl  = document.getElementById('pageNumber');
 const prevBtn    = document.getElementById('prevBtn');
 const nextBtn    = document.getElementById('nextBtn');
 const finalMsg   = document.getElementById('finalMessage');
@@ -19,6 +18,9 @@ const hadithExplanation = document.getElementById('hadithExplanation');
 /* 🎧 عناصر الصوت */
 const listenBtn  = document.getElementById('listenBtn');
 const slideAudio = document.getElementById('slideAudio');
+let listenWrapper = document.getElementById('listenWrapper');
+const textBox = document.querySelector('.text-box');
+const contentWrapper = document.querySelector('.content-wrapper');
 let speechUtterance = null;
 
 const totalPages = CONFIG.slides.length;
@@ -42,7 +44,6 @@ function showSlide(index) {
     img.hidden = true;
   }
   textEl.textContent = slide.text;
-  pageNumEl.textContent = `صفحة ${slide.id}`;
 
   if (hadithInfo && hadithNarrator && hadithSource && hadithExplanation) {
     const info = slide.hadithInfo;
@@ -50,6 +51,27 @@ function showSlide(index) {
     hadithSource.textContent = info ? info.source : '';
     hadithExplanation.textContent = info ? info.explanation : '';
     hadithInfo.hidden = !info;
+  }
+
+  /* 🔊 وضع زر الاستماع: ملتحم بالمربع في الصفحات العادية، وداخل المربع في الصفحة الأخيرة */
+  if (textBox && contentWrapper) {
+    if (!listenWrapper && listenBtn) {
+      listenWrapper = document.createElement('div');
+      listenWrapper.id = 'listenWrapper';
+      listenWrapper.className = 'listen-wrapper';
+      listenBtn.parentNode.insertBefore(listenWrapper, listenBtn);
+      listenWrapper.appendChild(listenBtn);
+    }
+
+    if (!listenWrapper) return;
+    const isLastPage = index === totalPages - 1;
+    if (isLastPage) {
+      textBox.insertBefore(listenWrapper, hadithInfo);
+      contentWrapper.classList.remove('has-listen-below');
+    } else {
+      contentWrapper.insertBefore(listenWrapper, textBox.nextSibling);
+      contentWrapper.classList.add('has-listen-below');
+    }
   }
 
   /* 🎧 إعداد صوت الصفحة الجديدة */
