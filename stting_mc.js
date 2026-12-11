@@ -135,6 +135,15 @@
         ? `🏆 إنجاز جديد! لقد حققت إنجاز «${newlyCompleted[0].title}»`
         : `🏆 إنجازات جديدة! ${newlyCompleted.map(item => `«${item.title}»`).join('، ')}`;
       localStorage.setItem(pendingAchievementToastKey, message);
+
+      if (window.AndroidNotifications
+          && typeof window.AndroidNotifications.showAchievementNotification === 'function') {
+        try {
+          window.AndroidNotifications.showAchievementNotification(message);
+        } catch (error) {
+          console.error('تعذر إرسال إشعار الإنجاز من Android:', error);
+        }
+      }
     } catch (error) {
       console.error('تعذر عرض إشعار الإنجاز:', error);
     }

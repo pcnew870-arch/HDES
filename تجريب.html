@@ -1,954 +1,886 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="stting_mc.js"></script>
-<script src="reminders.js"></script>
-<link rel="stylesheet" href="m_c.css">
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تكوين الكلمات في النص</title>
+<title>قالب الدرس</title>
+
+<script src="stting_mc.js"></script>
+<script src="reminders.js"></script>
+
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-
-:root {
-  --bg-page: #f0e8d8;
-  --frame-color: #2e7d32;
-  --frame-height: 50px;
-  --drop-bg: #5cb85c;
-  --item-bg: #1b5e20;
-  --cream-color: #f5e6c8;
-  --label-color: #1b3a1f;
-  --reset-bg: #c62828;
-
-  --build-text-color: #1565c0;
-  --answer-text-color: #0d47a1;
-  --answer-bg-color: #e3f2fd;
-  --link-color: #e91e63;
-
-  --letters-cols: 4;
-  --letter-size: 54px;
-  --letters-gap: 4px;
+/* ============================================================
+   🔄 إعادة ضبط عامة (Reset)
+   ============================================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
 }
 
+/* ============================================================
+   🎨 المتغيرات العامة (CSS Variables)
+   ============================================================ */
+:root {
+  --hadith-info-bg: #eef4ff;
+  --hadith-info-border: #c9d8f2;
+  --hadith-info-accent: #3569a8;
+
+  --bg-page: #f5f3ee;
+  --text-color: #3d3d3d;
+  --border-color: #e0dbd0;
+  --box-bg: #ffffff;
+
+  --btn-bg: #ffffff;
+  --btn-text: #4a4a4a;
+  --btn-border: #c9c2b5;
+  --btn-next-bg: #3a4a3f;
+  --btn-next-text: #ffffff;
+  --btn-finish-bg: #2e7d32;
+
+  --frame-color: #2e7d32;
+  --frame-height: 50px;
+  --frame-text: #ffffff;
+  --exit-text: #cccccc;
+
+  --font-lesson-name: 16px;
+  --font-slide-text: 24px;
+  --font-nav-btn: 15px;
+  --font-final-msg: 20px;
+  --font-listen-btn: 15px;
+  --font-win-text: 34px;
+
+  --line-height-slide: 2;
+}
+
+/* ============================================================
+   📄 الصفحة والجسم
+   ============================================================ */
 html, body { height: 100%; }
+
 body {
   min-height: 100vh;
   background: var(--bg-page);
-  color: #3d3d3d;
-  padding-bottom: 90px;
-  overflow-x: hidden;
+  color: var(--text-color);
+  padding-bottom: 120px;
 }
 
+/* ============================================================
+   🟢 الشريط العلوي
+   ============================================================ */
 .top-frame {
-  position: fixed; top: 0; left: 0; right: 0;
+  position: fixed;
+  top: 0; left: 0; right: 0;
   height: var(--frame-height);
   background: var(--frame-color);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 18px; z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  z-index: 999;
   box-shadow: 0 3px 10px rgba(0,0,0,0.15);
 }
-.lesson-name { font-size: 16px; font-weight: 700; color: #fff; }
 
+.lesson-name {
+  font-size: var(--font-lesson-name);
+  font-weight: 700;
+  color: var(--frame-text);
+}
+
+/* ============================================================
+   ❌ زر الخروج
+   ============================================================ */
 .exit-btn {
-  width: 38px; height: 38px; padding: 0;
-  background: transparent; color: #ccc;
-  border: 2px solid #ccc; border-radius: 50%;
-  font-size: 22px; font-weight: 900; line-height: 1;
-  cursor: pointer; transition: 0.25s;
-  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px;
+  padding: 0;
+  background: transparent;
+  color: var(--exit-text);
+  border: 2px solid var(--exit-text);
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: Arial, sans-serif;
 }
-.exit-btn:hover { color: #fff; border-color: #fff; background: rgba(255,255,255,0.15); }
 
+.exit-btn:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: rgba(255,255,255,0.15);
+}
+
+/* ============================================================
+   🟢 الشريط السفلي
+   ============================================================ */
 .bottom-frame {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  height: var(--frame-height); background: var(--frame-color);
-  z-index: 999; box-shadow: 0 -3px 10px rgba(0,0,0,0.15);
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--frame-height);
+  background: var(--frame-color);
+  z-index: 999;
+  box-shadow: 0 -3px 10px rgba(0,0,0,0.15);
 }
 
-.page-wrapper {
-  padding: calc(var(--frame-height) + 20px) 20px 20px;
-  display: flex; justify-content: center;
+/* ============================================================
+   🎛️ أزرار التنقل الثابتة
+   ============================================================ */
+.fixed-actions {
+  position: fixed;
+  bottom: var(--frame-height);
+  left: 0; right: 0;
+  background: var(--bg-page);
+  padding: 12px 22px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  z-index: 998;
+  border-top: 1px solid var(--border-color);
 }
-.content-wrapper { width: 100%; max-width: 820px; animation: fadeIn 0.45s ease; }
+
+.nav-btn {
+  flex: 1;
+  max-width: 320px;
+  padding: 12px 20px;
+  border: 1.5px solid var(--btn-border);
+  border-radius: 8px;
+  font-size: var(--font-nav-btn);
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.nav-btn.next {
+  background: var(--btn-next-bg);
+  color: var(--btn-next-text);
+  border-color: var(--btn-next-bg);
+}
+
+.nav-btn.finish {
+  background: var(--btn-finish-bg);
+  color: #fff;
+  border-color: var(--btn-finish-bg);
+}
+
+/* ============================================================
+   📢 رسالة آخر صفحة
+   ============================================================ */
+.final-message {
+  position: fixed;
+  bottom: calc(var(--frame-height) + 80px);
+  left: 0; right: 0;
+  text-align: center;
+  font-size: var(--font-final-msg);
+  font-weight: 800;
+  color: #c62828;
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+  z-index: 997;
+}
+
+.final-message.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   📄 غلاف المحتوى
+   ============================================================ */
+.page-wrapper {
+  padding: calc(var(--frame-height) + 30px) 15px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.content-wrapper {
+  width: 100%;
+  max-width: 780px;
+  animation: fadeIn 0.45s ease;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.story-box {
-  background: #fffdf5;
-  border: 2px solid #c9c2b5;
-  border-radius: 14px;
-  padding: 22px 26px;
-  font-size: 20px;
-  line-height: 2.6;
-  color: var(--label-color);
-  font-weight: 600;
-  text-align: right;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-.slot-wrap {
-  display: inline-flex;
-  align-items: center;
-  vertical-align: middle;
-  margin: 0 4px;
-}
-
-.drop-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 110px;
-  min-height: 40px;
-  padding: 2px 14px;
-  border-radius: 8px;
-  border: 2px dashed #5cb85c;
-  background: rgba(92,184,92,0.15);
-  color: #2e7d32;
-  font-size: 18px;
-  font-weight: 800;
-  transition: 0.25s;
-  line-height: 1.4;
-}
-
-.drop-slot.filled {
-  background: var(--answer-bg-color);
-  border: 2px solid var(--answer-text-color);
-  color: var(--answer-text-color);
-  min-width: 120px;
-}
-.drop-slot.correct {
-  border-color: var(--answer-text-color);
-  box-shadow: 0 0 0 3px rgba(13,71,161,0.2);
-}
-
-.build-row {
-  margin: 22px 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.build-label {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--label-color);
-  margin-left: 4px;
-}
-
-.build-box {
-  min-width: 220px;
-  min-height: 56px;
-  padding: 6px 14px;
-  border-radius: 12px;
-  border: 3px solid #2e7d32;
-  background: #fffdf5;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--build-text-color);
-  transition: 0.25s;
-  letter-spacing: 0;
-  direction: rtl;
-}
-.build-box .letter-text {
-  display: inline-block;
-  direction: rtl;
-  unicode-bidi: isolate;
-  color: var(--build-text-color);
-}
-.build-box.ok {
-  border-color: #2e7d32;
-  background: #e8f5e9;
-  animation: popOk 0.5s ease;
-}
-@keyframes popOk {
-  0%   { transform: scale(1); }
-  50%  { transform: scale(1.08); }
-  100% { transform: scale(1); }
-}
-
-.build-clear {
-  width: 40px;
-  height: 56px;
-  border: none;
-  background: var(--reset-bg);
-  color: #fff;
-  font-size: 18px;
-  font-weight: 900;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.2s;
+/* ============================================================
+   🖼️ صورة الشريحة
+   ============================================================ */
+.slide-image {
+  display: block;
+  margin: 0 auto 24px;
+  max-width: 75%;
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
   border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
 }
-.build-clear:hover { background: #a01818; transform: scale(1.06); }
-.build-clear:active { transform: scale(0.96); }
-.build-clear:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
 
-.divider {
-  height: 2px; background: #000; margin: 20px 0; width: 100%;
+.slide-image[hidden] { display: none; }
+
+/* ============================================================
+   📦 صندوق النص
+   ============================================================ */
+.text-box {
+  background: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 24px 26px;
+  position: relative;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.06);
 }
 
 /* ============================================================
-   بركة الحروف — شبكة منتظمة تماماً بمسافات موحدة
+   📖 نص الشريحة
    ============================================================ */
-.letters-pool {
-  position: relative;
-  display: grid;
-  /* كل عمود يأخذ نفس العرض تماماً */
-  grid-template-columns: repeat(var(--letters-cols), var(--letter-size));
-  /* المسافة بين كل خلية وأخرى موحدة أفقياً وعمودياً */
-  gap: var(--letters-gap);
-  /* توسيط الشبكة داخل البركة */
-  justify-content: center;
-  align-content: center;
-  padding: 12px;
-  min-height: 100px;
-  border-radius: 12px;
-  border: 1.5px dashed #b0b0b0;
-  background: rgba(255,255,255,0.4);
-  touch-action: none;
-  user-select: none;
+.slide-text {
+  font-size: var(--font-slide-text);
+  line-height: var(--line-height-slide);
+  color: var(--text-color);
+  word-wrap: break-word;
 }
 
-/* كل حرف = خلية بالضبط بنفس أبعاد الآخرين */
-.letter {
-  width: var(--letter-size);
-  height: var(--letter-size);
-  border-radius: 12px;
-  background: var(--item-bg);
-  color: #fff;
-  font-size: 26px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  user-select: none;
-  transition: 0.15s;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
+.hadith-info {
+  margin-top: 8px;
+  padding: 16px 18px;
+  background: var(--hadith-info-bg);
+  border: 1px solid var(--hadith-info-border);
+  border-right: 4px solid var(--hadith-info-accent);
+  border-radius: 10px;
+  line-height: 1.8;
 }
 
-.letter.used { opacity: 0.25; pointer-events: none; filter: grayscale(80%); }
+.hadith-info[hidden] { display: none; }
 
-.letter.linked {
-  background: var(--answer-text-color);
-  box-shadow: 0 0 0 3px rgba(13,71,161,0.3);
-  transform: scale(1.08);
-}
-
-.letter.chain-end {
-  box-shadow: 0 0 0 4px rgba(255,193,7,0.7), 0 0 16px rgba(255,193,7,0.6);
-  animation: pulseEnd 1.4s ease-in-out infinite;
-}
-@keyframes pulseEnd {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(255,193,7,0.7), 0 0 16px rgba(255,193,7,0.6); }
-  50%      { box-shadow: 0 0 0 6px rgba(255,193,7,0.4), 0 0 24px rgba(255,193,7,0.9); }
+.hadith-info h2 {
+  margin-bottom: 6px;
+  color: var(--hadith-info-accent);
+  font-size: 18px;
 }
 
-.letter.rewind {
-  background: #ff9800;
-  box-shadow: 0 0 0 4px rgba(255,152,0,0.7), 0 0 18px rgba(255,152,0,0.8);
-  transform: scale(1.12);
-}
-
-.letter.nearby {
-  box-shadow: 0 0 0 3px rgba(76,175,80,0.6), 0 0 12px rgba(76,175,80,0.5);
-}
-
-.letter.reject {
-  animation: rejectShake 0.4s ease;
-}
-@keyframes rejectShake {
-  0%, 100% { transform: translateX(0); }
-  25%      { transform: translateX(-6px); }
-  75%      { transform: translateX(6px); }
-}
-
-#threadsSvg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  overflow: visible;
-}
-
-.thread-line {
-  stroke: var(--link-color);
-  stroke-width: 4;
-  stroke-linecap: round;
-  fill: none;
-  filter: drop-shadow(0 0 3px rgba(233,30,99,0.6));
-  stroke-dasharray: 8 4;
-  animation: dashMove 0.6s linear infinite;
-}
-@keyframes dashMove {
-  to { stroke-dashoffset: -12; }
-}
-
-.trail-dot {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(233,30,99,0.55);
-  box-shadow: 0 0 14px rgba(233,30,99,0.8);
-  pointer-events: none;
-  z-index: 10;
-  transform: translate(-50%, -50%);
-  transition: opacity 0.2s;
-}
-
-.result-msg {
-  text-align: center;
+.hadith-info p {
+  margin-top: 8px;
+  color: var(--text-color);
   font-size: 16px;
+  line-height: 1.8;
+}
+
+.hadith-info p:first-of-type { margin-top: 0; }
+.hadith-info strong { color: var(--hadith-info-accent); }
+
+/* ============================================================
+   🔊 غلاف زر الاستماع (الافتراضي — داخل المربع)
+   ============================================================ */
+.listen-wrapper {
+  display: flex;
+  justify-content: flex-start;   /* أقصى اليمين (RTL) */
+  margin-top: 14px;
+  margin-bottom: 14px;
+}
+
+/* ============================================================
+   ✅ الصفحات 1–3: الزر ملتحم بالمربع مع فاصل
+   ============================================================ */
+.has-listen-below > .text-box {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: none;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.has-listen-below > .listen-wrapper {
+  margin: 0;
+  padding: 14px 26px;
+  background: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-top: 2px solid var(--border-color);   /* ← الخط الفاصل */
+  border-radius: 0 0 14px 14px;                /* ← يكمل الحواف السفلية */
+  box-shadow: 0 4px 18px rgba(0,0,0,0.06);     /* ← نفس ظل المربع */
+}
+
+/* ============================================================
+   🔊 زر الاستماع (مستطيل بحواف منحنية قليلًا)
+   ============================================================ */
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+  padding: 10px 22px;
+  background: var(--frame-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: var(--font-listen-btn);
   font-weight: 700;
-  margin-top: 16px;
-  min-height: 24px;
-  color: var(--item-bg);
-}
-.result-msg.error { color: #c62828; }
-.result-msg.info  { color: #1565c0; }
-
-html[data-theme="dark"] {
-  --item-bg: #256040;
-  --label-color: #e5f1e8;
-  --build-text-color: #9ecbff;
-  --answer-text-color: #a9c9ff;
-  --answer-bg-color: #263b50;
-  --link-color: #ff80ab;
-  --divider-color: #626862;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.3);
+  font-family: inherit;
 }
 
-html[data-theme="dark"] .story-box,
-html[data-theme="dark"] .build-box {
-  background: #242724;
-  border-color: #414641;
-  color: var(--label-color);
+.listen-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px rgba(46, 125, 50, 0.45);
 }
 
-html[data-theme="dark"] .build-box.ok {
-  background: #204d31;
-  border-color: #5da878;
+.listen-btn:active { transform: translateY(0); }
+
+.listen-btn.playing {
+  background: #c62828;
+  box-shadow: 0 3px 10px rgba(198, 40, 40, 0.4);
+  animation: pulsePlaying 1.4s ease-in-out infinite;
 }
 
-html[data-theme="dark"] .build-box .letter-text {
-  color: var(--build-text-color);
+.listen-icon {
+  font-size: 18px;
+  line-height: 1;
 }
 
-html[data-theme="dark"] .letters-pool {
-  background: rgba(255,255,255,0.06);
-  border-color: #555d56;
+@keyframes pulsePlaying {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
 }
-
-html[data-theme="dark"] .drop-slot {
-  background: rgba(45,112,75,0.28);
-  border-color: #5da878;
-  color: #9fcba9;
-}
-
-html[data-theme="dark"] .drop-slot.filled {
-  background: var(--answer-bg-color);
-  border-color: var(--answer-text-color);
-  color: #d7e6ff;
-}
-
-html[data-theme="dark"] .divider {
-  background: var(--divider-color);
-}
-
-html[data-theme="dark"] .result-msg.error { color: #ff8a80; }
-html[data-theme="dark"] .result-msg.info { color: #9ecbff; }
 
 /* ============================================================
    🎉 تأثير الفوز
    ============================================================ */
 .win-overlay {
-  position: fixed; inset: 0;
-  background: rgba(20,40,20,0.55);
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 40, 20, 0.55);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-direction: column;
   z-index: 9999;
-  opacity: 0; pointer-events: none;
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 0.35s ease;
-  overflow: hidden;
 }
-.win-overlay.show { opacity: 1; pointer-events: auto; }
+
+.win-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.win-icon {
+  font-size: 100px;
+  line-height: 1;
+  color: #ffd54f;
+  text-shadow:
+    0 0 20px rgba(255, 213, 79, 0.8),
+    0 0 40px rgba(255, 213, 79, 0.5);
+  transform: scale(0) rotate(-180deg);
+  animation: winPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes winPop {
+  0%   { transform: scale(0) rotate(-180deg); }
+  60%  { transform: scale(1.25) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
 
 .win-text {
-  font-size: 56px;
+  margin-top: 24px;
+  font-size: var(--font-win-text);
   font-weight: 900;
-  color: #fff;
-  letter-spacing: 2px;
-  text-shadow:
-    0 0 20px rgba(255,213,79,0.9),
-    0 4px 24px rgba(0,0,0,0.6);
+  color: #ffffff;
+  max-width: min(90vw, 700px);
+  padding: 0 16px;
+  line-height: 1.5;
+  text-align: center;
+  letter-spacing: 1px;
+  text-shadow: 0 4px 16px rgba(0,0,0,0.5);
   opacity: 0;
-  transform: scale(0.4) translateY(30px);
-  animation: winTextIn 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.2s forwards;
-  z-index: 2;
+  transform: translateY(20px);
+  animation: winTextIn 0.6s ease 0.35s forwards;
 }
+
 @keyframes winTextIn {
-  0%   { opacity: 0; transform: scale(0.4) translateY(30px); }
-  60%  { opacity: 1; transform: scale(1.15) translateY(0); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.paper-piece {
+.win-rings {
   position: absolute;
-  bottom: -30px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 213, 79, 0.6);
+  animation: ringExpand 1.4s ease-out infinite;
   pointer-events: none;
-  opacity: 0.95;
-  border-radius: 2px;
-  animation: paperFly linear forwards;
-  z-index: 1;
 }
 
-@keyframes paperFly {
+.win-rings.delay { animation-delay: 0.4s; }
+
+@keyframes ringExpand {
+  0%   { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* ============================================================
+   🎊 قصاصات الاحتفال
+   ============================================================ */
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 16px;
+  top: -20px;
+  opacity: 0.95;
+  animation: confettiFall linear forwards;
+  pointer-events: none;
+}
+
+@keyframes confettiFall {
   0% {
-    transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+    transform: translateY(-20px) rotate(0deg);
     opacity: 1;
   }
   100% {
-    transform: translateY(-110vh) translateX(var(--drift, 0px)) rotate(var(--rot, 720deg)) scale(0.7);
-    opacity: 0.2;
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0.4;
   }
 }
 
+/* ============================================================
+   📱 استعلام الوسائط للجوال
+   ============================================================ */
 @media (max-width: 480px) {
-  .story-box { font-size: 16px; padding: 16px 18px; line-height: 2.3; }
-  .drop-slot { min-width: 80px; min-height: 34px; font-size: 14px; padding: 2px 10px; }
-  .drop-slot.filled { min-width: 90px; }
-  .build-box { min-width: 160px; min-height: 48px; font-size: 20px; }
-  .build-clear { width: 34px; height: 48px; font-size: 15px; }
-  .win-text { font-size: 40px; }
-  :root {
-    --letters-cols: 4;
-    --letter-size: 46px;
-    --letters-gap: 4px;
-  }
-  .letter { font-size: 22px; border-radius: 10px; }
-  .letters-pool { padding: 10px; }
+  .slide-text { font-size: 16px; line-height: 1.9; }
+  .text-box { padding: 18px 16px; }
+  .nav-btn { font-size: 14px; padding: 10px 16px; }
+  .final-message { font-size: 17px; }
+  .win-icon { font-size: 78px; }
+  .win-text { font-size: 26px; }
+  .listen-btn { font-size: 14px; padding: 9px 18px; border-radius: 8px; }
+  .listen-icon { font-size: 16px; }
+  .has-listen-below > .listen-wrapper { padding: 12px 16px; }
 }
 </style>
 </head>
 <body>
 
+<!-- 🟢 الشريط العلوي -->
 <div class="top-frame">
   <div class="lesson-name" id="lessonName">—</div>
   <button class="exit-btn" id="exitBtn">&gt;</button>
 </div>
 
+<!-- 📄 محتوى الصفحة -->
 <div class="page-wrapper">
   <div class="content-wrapper">
+    <img id="slideImage" class="slide-image" src="" alt="صورة" hidden>
+    <div class="text-box">
+      <p class="slide-text" id="slideText">—</p>
 
-    <div class="story-box" id="storyBox"></div>
-
-    <div class="build-row">
-      <span class="build-label">✏️ كوّن الكلمة:</span>
-      <div class="build-box" id="buildBox">
-        <span style="opacity:0.4;font-size:14px;font-weight:600;">مرّر إصبعك على الحروف المجاورة...</span>
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
       </div>
-      <button class="build-clear" id="buildClear" title="مسح الخيوط" disabled>✕</button>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="letters-pool" id="lettersPool">
-      <svg id="threadsSvg"></svg>
-      <div class="trail-dot" id="trailDot" style="opacity:0;"></div>
+    <!-- 🔊 زر الاستماع (مكانه الافتراضي: خارج المربع) -->
+    <div class="listen-wrapper" id="listenWrapper">
+      <button class="listen-btn" id="listenBtn" type="button">
+        <span class="listen-icon">🔊</span>
+        <span class="listen-label">اسمع</span>
+      </button>
     </div>
-
-    <div class="result-msg" id="resultMsg"></div>
   </div>
+
+  <!-- ✅ نص متغير حسب الصفحة -->
+  <div class="final-message" id="finalMessage"></div>
+</div>
+
+<!-- 🎛️ أزرار التنقل -->
+<div class="fixed-actions">
+  <button class="nav-btn prev" id="prevBtn">→ السابق</button>
+  <button class="nav-btn next" id="nextBtn">التالي ←</button>
 </div>
 
 <div class="bottom-frame"></div>
 
+<!-- 🎉 طبقة الفوز -->
 <div class="win-overlay" id="winOverlay">
+  <div class="win-rings"></div>
+  <div class="win-rings delay"></div>
+  <div class="win-icon">🏆</div>
   <div class="win-text">أحسنت!</div>
 </div>
 
+<!-- 🎧 عنصر صوت الصفحة -->
+<audio id="slideAudio" preload="auto"></audio>
+
+<!-- 🔊 صوت الأزرار -->
 <audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
 
+<!-- ⚙️ الإعدادات (CONFIG) -->
 <script>
 const CONFIG = {
-  id: "تدريب الثاني  _فضل القناعة وشكر النعم",
-  stageNumber: 3,
+  lessonName: "الحديث الأول _فضل الصيام",
+  lessonId: "lesson1",
+  stageNumber: 1,
 
   exitUrl: "stages.html",
-  exitConfirmMessage: "هل تريد الخروج؟",
+  exitConfirmMessage: "هل تريد الخروج من الدرس؟",
 
-  exercisesStagesKey: "exercises_stages_count",
-  solvedListKey:      "solved_exercises_list",
+  finishButtonText: "✅ انتهى الدرس",
+  finishRedirectUrl: "stages.html",
 
-  storyText: "قال النبي ﷺ:«مَنْ أَصْبَحَ مِنْكُمْ آمِنًا فِي {0}، مُعَافًى فِي {1}، عِنْدَهُ قُوتُ {2}، فَكَأَنَّمَا حِيزَتْ {3} الدُّنيا",
-  slots: [
-    { id: "slot_1", word: "سربه" },
-    { id: "slot_2", word: "جسده" },
-    { id: "slot_3", word: "يومه" },
-    { id: "slot_4", word: "له" },
-  ],
+  winText: "أحسنت! 🎉",
+  winDuration: 2000,
 
-  extraLetters: ["ب", "ت", "ن", "ب", "ل", "م"],
+  lessonsStagesKey: "lessons_stages_count",
+  solvedListKey:    "solved_lessons_list",
 
-  successMessage: "✅ أحسنت! كل الإجابات صحيحة",
-  wordCorrect:    "🎉 كلمة صحيحة! انتقلت إلى مكانها",
-  wordWrong:      "❌ الكلمة غير صحيحة، حاول مرة أخرى",
-  tooFarMsg:      "❌ الحرف غير مجاور! انتقل فقط للحروف المجاورة في الشبكة",
-  noWordMsg:      "ℹ️ مرّر على حروف لتكوين كلمة",
+  slides: [
+    {
+      id: 1,
+      image: "photo/d.png",
+      text: "قال النبيﷺ :في الجنة ثمانية أبواب ",
+      audio: "sound/losson/1a.mp3",
+      footer: " "
+    },
+    {
+      id: 2,
+      image: "photo/d1.png",
+      text: "فيها باب يسمى الريان",
+      audio: "sound/losson/1b.mp3",
+    },
+    {
+      id: 3,
+      image: "photo/f1_1.png",
+      text: "لا يدخله إلا الصائمون ",
+      audio: "sound/losson/1c.mp3",
+    },
+    {
+      id: 4,
+      text: "قال النبي ﷺ:<<في الجنة ثمانية أبواب فيها باب يسمى الريان لا يدخله إلا الصائمون >>",
+      audio: "sound/losson/1u.mp3",
+      hadithInfo: {
+        narrator: "سهل بن سعد الساعدي رضي الله عنه",
+        source: "البخاري ومسلم",
+      }
+    }
+  ]
+};
+</script>
 
-  allowDiagonal: true,
+<!-- 🚀 سكربت الدرس -->
+<script>
+/* ============================================================
+   🚀 تشغيل الدرس
+   ============================================================ */
+document.getElementById('lessonName').textContent = CONFIG.lessonName;
 
-  successRedirectUrl: "stages.html",
-  successRedirectDelay: 2200,
+const img        = document.getElementById('slideImage');
+const textEl     = document.getElementById('slideText');
+const prevBtn    = document.getElementById('prevBtn');
+const nextBtn    = document.getElementById('nextBtn');
+const finalMsg   = document.getElementById('finalMessage');
+const winOverlay = document.getElementById('winOverlay');
+const hadithInfo = document.getElementById('hadithInfo');
+const hadithNarrator = document.getElementById('hadithNarrator');
+const hadithSource = document.getElementById('hadithSource');
+const hadithExplanation = document.getElementById('hadithExplanation');
+
+/* 🎧 عناصر الصوت */
+const listenBtn  = document.getElementById('listenBtn');
+const slideAudio = document.getElementById('slideAudio');
+const listenWrapper = document.getElementById('listenWrapper');
+const textBox = document.querySelector('.text-box');
+const contentWrapper = document.querySelector('.content-wrapper');
+
+let speechUtterance = null;
+
+const totalPages = CONFIG.slides.length;
+const PAGE_KEY = "current_page_" + CONFIG.lessonId;
+let currentIndex = 0;
+
+/* ============================================================
+   📄 عرض الصفحة
+   ============================================================ */
+function showSlide(index) {
+  const slide = CONFIG.slides[index];
+  if (slide.image) {
+    img.src = slide.image;
+    img.hidden = false;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+  }
+  textEl.textContent = slide.text;
+
+  if (hadithInfo && hadithNarrator && hadithSource && hadithExplanation) {
+    const info = slide.hadithInfo;
+    hadithNarrator.textContent = info ? info.narrator : '';
+    hadithSource.textContent = info ? info.source : '';
+    hadithExplanation.textContent = info ? info.explanation : '';
+    hadithInfo.hidden = !info;
+  }
+
+  /* 🔊 إعادة ترتيب زر الاستماع حسب الصفحة */
+  const isLastPage = (index === totalPages - 1);
+  if (listenWrapper && textBox && contentWrapper) {
+    if (isLastPage) {
+      // الصفحة الأخيرة: الزر داخل المربع بين النص والحديث
+      textBox.insertBefore(listenWrapper, hadithInfo);
+      contentWrapper.classList.remove('has-listen-below');
+    } else {
+      // الصفحات الأخرى: الزر ملتحم بالمربع مع فاصل
+      contentWrapper.insertBefore(listenWrapper, textBox.nextSibling);
+      contentWrapper.classList.add('has-listen-below');
+    }
+  }
+
+  loadSlideAudio(slide.audio);
+
+  prevBtn.disabled = (index === 0);
+
+  if (index === totalPages - 1) {
+    nextBtn.textContent = CONFIG.finishButtonText;
+    nextBtn.classList.add('finish');
+    nextBtn.classList.remove('next');
+  } else {
+    nextBtn.textContent = "التالي ←";
+    nextBtn.classList.add('next');
+    nextBtn.classList.remove('finish');
+  }
+
+  if (finalMsg) {
+    finalMsg.textContent = slide.footer || '';
+    finalMsg.classList.toggle('show', !!slide.footer);
+  }
+
+  currentIndex = index;
+
+  try { localStorage.setItem(PAGE_KEY, String(index)); } catch(_) {}
+
+  const w = contentWrapper;
+  w.style.animation = 'none'; void w.offsetWidth;
+  w.style.animation = 'fadeIn 0.45s ease';
+}
+
+/* ============================================================
+   🎧 إدارة صوت الصفحة
+   ============================================================ */
+function loadSlideAudio(src) {
+  try {
+    slideAudio.pause();
+    slideAudio.currentTime = 0;
+  } catch(_) {}
+  stopSpeech();
+  slideAudio.src = src || "";
+  updateListenBtn(false);
+}
+
+function updateListenBtn(isPlaying) {
+  const icon  = listenBtn.querySelector('.listen-icon');
+  const label = listenBtn.querySelector('.listen-label');
+
+  if (isPlaying) {
+    icon.textContent  = "⏸️";
+    label.textContent = "إيقاف";
+    listenBtn.classList.add('playing');
+  } else {
+    icon.textContent  = "🔊";
+    label.textContent = "اسمع";
+    listenBtn.classList.remove('playing');
+  }
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  speechUtterance = null;
+}
+
+function startSpeech(text) {
+  if (!('speechSynthesis' in window) || !text) {
+    updateListenBtn(false);
+    return;
+  }
+  stopSpeech();
+  speechUtterance = new SpeechSynthesisUtterance(text);
+  speechUtterance.lang = 'ar-SA';
+  speechUtterance.rate = 0.85;
+  speechUtterance.onend = () => {
+    speechUtterance = null;
+    updateListenBtn(false);
+  };
+  window.speechSynthesis.speak(speechUtterance);
+  updateListenBtn(true);
+}
+
+listenBtn.onclick = () => {
+  if (!slideAudio.src) return;
+
+  if (speechUtterance) {
+    stopSpeech();
+    updateListenBtn(false);
+  } else if (!slideAudio.paused) {
+    slideAudio.pause();
+    stopSpeech();
+    updateListenBtn(false);
+  } else {
+    slideAudio.play().then(() => {
+      updateListenBtn(true);
+    }).catch(() => {
+      startSpeech(CONFIG.slides[currentIndex].text);
+    });
+  }
 };
 
-(function() {
-  const storyBox    = document.getElementById('storyBox');
-  const lettersPool = document.getElementById('lettersPool');
-  const buildBox    = document.getElementById('buildBox');
-  const buildClear  = document.getElementById('buildClear');
-  const resultMsg   = document.getElementById('resultMsg');
-  const exitBtn     = document.getElementById('exitBtn');
-  const lessonName  = document.getElementById('lessonName');
-  const winOverlay  = document.getElementById('winOverlay');
-  const clickSound  = document.getElementById('clickSound');
-  const threadsSvg  = document.getElementById('threadsSvg');
-  const trailDot    = document.getElementById('trailDot');
+slideAudio.addEventListener('ended', () => updateListenBtn(false));
 
-  if (lessonName) lessonName.textContent = CONFIG.id;
+/* ============================================================
+   🎉 تشغيل تأثير الفوز
+   ============================================================ */
+function showWinCelebration(callback) {
+  const winTextEl = winOverlay.querySelector('.win-text');
+  winTextEl.textContent = CONFIG.winText;
 
-  let poolLetters  = [];
-  let solvedSlots  = new Set();
-  let charMap      = {};
+  createConfetti(winOverlay);
+  winOverlay.classList.add('show');
 
-  let chain = [];
-  let links = [];
-  let isDrawing = false;
-  let lastPaintedId = null;
-  let trailTimer = null;
-  let checkTimeout = null;
+  setTimeout(() => {
+    winOverlay.classList.remove('show');
+    if (typeof callback === 'function') callback();
+  }, CONFIG.winDuration);
+}
 
-  let gridPos = {};
+function createConfetti(container) {
+  const colors = ['#ffd54f', '#ff7043', '#4caf50', '#42a5f5', '#ab47bc', '#ffffff'];
+  const count = 60;
 
-  function renderStory() {
-    storyBox.innerHTML = '';
-    let html = CONFIG.storyText;
-    CONFIG.slots.forEach((slot, i) => {
-      const placeholder = `{${i}}`;
-      const slotHTML =
-        `<span class="slot-wrap" data-wrap-id="${slot.id}">` +
-          `<span class="drop-slot" data-slot-id="${slot.id}" data-word="${slot.word}" data-index="${i}"></span>` +
-        `</span>`;
-      html = html.replace(placeholder, slotHTML);
-    });
-    storyBox.innerHTML = html;
-    solvedSlots.forEach(slotId => {
-      const slotConfig = CONFIG.slots.find(s => s.id === slotId);
-      const slotEl = storyBox.querySelector(`.drop-slot[data-slot-id="${slotId}"]`);
-      if (slotEl && slotConfig) {
-        slotEl.textContent = slotConfig.word;
-        slotEl.classList.add('filled', 'correct');
-      }
-    });
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    c.style.borderRadius = Math.random() > 0.5 ? '2px' : '50%';
+    container.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+/* ============================================================
+   🖱️ أزرار التنقل
+   ============================================================ */
+prevBtn.onclick = () => {
+  if (currentIndex > 0) showSlide(currentIndex - 1);
+};
+
+nextBtn.onclick = () => {
+  if (currentIndex < totalPages - 1) {
+    showSlide(currentIndex + 1);
+    return;
   }
 
-  function renderLetters() {
-    lettersPool.querySelectorAll('.letter').forEach(el => el.remove());
-    poolLetters = [];
-    charMap = {};
-    gridPos = {};
-    let uid = 0;
-    CONFIG.slots.forEach(slot => {
-      [...slot.word].forEach(ch => {
-        const id = 'L' + (uid++);
-        poolLetters.push({ id, ch });
-        charMap[id] = ch;
-      });
-    });
-    CONFIG.extraLetters.forEach(ch => {
-      const id = 'L' + (uid++);
-      poolLetters.push({ id, ch });
-      charMap[id] = ch;
-    });
-    poolLetters.sort(() => Math.random() - 0.5);
+  nextBtn.disabled = true;
 
-    const cols = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--letters-cols')) || 4;
+  try {
+    slideAudio.pause();
+    slideAudio.currentTime = 0;
+  } catch(_) {}
+  updateListenBtn(false);
 
-    poolLetters.forEach((l, index) => {
-      const el = document.createElement('div');
-      el.className = 'letter';
-      el.textContent = l.ch;
-      el.dataset.letterId = l.id;
-      lettersPool.appendChild(el);
+  showWinCelebration(() => {
+    try { localStorage.removeItem(PAGE_KEY); } catch(_) {}
 
-      const row = Math.floor(index / cols);
-      const col = index % cols;
-      gridPos[l.id] = { row, col };
-    });
-  }
+    markLessonAsSolved(CONFIG.lessonId);
+    if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
 
-  function areNeighbors(idA, idB) {
-    const a = gridPos[idA];
-    const b = gridPos[idB];
-    if (!a || !b) return false;
-    const dr = Math.abs(a.row - b.row);
-    const dc = Math.abs(a.col - b.col);
-    if (dr === 0 && dc === 0) return false;
-    if (dr + dc === 1) return true;
-    if (CONFIG.allowDiagonal && dr === 1 && dc === 1) return true;
-    return false;
-  }
-
-  function getLetterCenter(letterEl) {
-    const poolRect = lettersPool.getBoundingClientRect();
-    const r = letterEl.getBoundingClientRect();
-    return {
-      x: r.left - poolRect.left + r.width / 2,
-      y: r.top  - poolRect.top  + r.height / 2
-    };
-  }
-
-  function redrawThreads() {
-    threadsSvg.querySelectorAll('.thread-line').forEach(el => el.remove());
-    links.forEach(link => {
-      const fromEl = lettersPool.querySelector(`.letter[data-letter-id="${link.from}"]`);
-      const toEl   = lettersPool.querySelector(`.letter[data-letter-id="${link.to}"]`);
-      if (!fromEl || !toEl) return;
-      const a = getLetterCenter(fromEl);
-      const b = getLetterCenter(toEl);
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', a.x);
-      line.setAttribute('y1', a.y);
-      line.setAttribute('x2', b.x);
-      line.setAttribute('y2', b.y);
-      line.setAttribute('class', 'thread-line');
-      threadsSvg.appendChild(line);
-    });
-  }
-
-  function getChainWord() {
-    return chain.map(id => charMap[id]).join('');
-  }
-
-  function updateBuildBox() {
-    buildBox.innerHTML = '';
-    buildBox.classList.remove('ok');
-    if (chain.length === 0) {
-      const hint = document.createElement('span');
-      hint.style.opacity = '0.4';
-      hint.style.fontSize = '14px';
-      hint.style.fontWeight = '600';
-      hint.textContent = 'مرّر إصبعك على الحروف المجاورة...';
-      buildBox.appendChild(hint);
-      buildClear.disabled = true;
-      return;
-    }
-    const span = document.createElement('span');
-    span.className = 'letter-text';
-    span.textContent = getChainWord();
-    buildBox.appendChild(span);
-    buildClear.disabled = false;
-  }
-
-  function highlightNearby() {
-    lettersPool.querySelectorAll('.letter.nearby').forEach(el => el.classList.remove('nearby'));
-    if (chain.length === 0) return;
-    const lastId = chain[chain.length - 1];
-    lettersPool.querySelectorAll('.letter').forEach(el => {
-      const id = el.dataset.letterId;
-      if (chain.includes(id)) return;
-      if (areNeighbors(lastId, id)) {
-        el.classList.add('nearby');
-      }
-    });
-  }
-
-  function refreshLetterStates() {
-    lettersPool.querySelectorAll('.letter').forEach(el => {
-      el.classList.remove('linked', 'chain-end', 'rewind');
-    });
-    chain.forEach(id => {
-      const el = lettersPool.querySelector(`.letter[data-letter-id="${id}"]`);
-      if (el) el.classList.add('linked');
-    });
-    if (chain.length > 0) {
-      const lastEl = lettersPool.querySelector(`.letter[data-letter-id="${chain[chain.length-1]}"]`);
-      if (lastEl) lastEl.classList.add('chain-end');
-    }
-    highlightNearby();
-  }
-
-  function clearSelectionNow() {
-    chain = [];
-    links = [];
-    lastPaintedId = null;
-    updateBuildBox();
-    redrawThreads();
-    refreshLetterStates();
-  }
-
-  function checkWordOnRelease() {
-    const word = getChainWord();
-    if (!word) return;
-
-    const matchedSlot = CONFIG.slots.find(s =>
-      !solvedSlots.has(s.id) && s.word === word
-    );
-
-    if (matchedSlot) {
-      const slotEl = storyBox.querySelector(`.drop-slot[data-slot-id="${matchedSlot.id}"]`);
-      if (slotEl) {
-        slotEl.textContent = word;
-        slotEl.classList.add('filled', 'correct');
-      }
-      solvedSlots.add(matchedSlot.id);
-
-      buildBox.classList.add('ok');
-      resultMsg.textContent = CONFIG.wordCorrect;
-      resultMsg.classList.remove('error');
-      resultMsg.classList.add('info');
-      setTimeout(() => {
-        resultMsg.textContent = '';
-        resultMsg.classList.remove('info');
-      }, 1500);
-
-      playSound();
-      clearSelectionNow();
-
-      if (solvedSlots.size === CONFIG.slots.length) {
-        setTimeout(() => {
-          resultMsg.textContent = CONFIG.successMessage;
-          saveProgress();
-          if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
-          showWinOverlay();
-          setTimeout(() => {
-            if (CONFIG.successRedirectUrl) {
-              window.location.href = CONFIG.successRedirectUrl;
-            }
-          }, CONFIG.successRedirectDelay);
-        }, 700);
-      }
-    } else {
-      resultMsg.textContent = CONFIG.wordWrong;
-      resultMsg.classList.add('error');
-      resultMsg.classList.remove('info');
-
-      buildBox.style.animation = 'rejectShake 0.4s ease';
-      setTimeout(() => { buildBox.style.animation = ''; }, 450);
-
-      clearSelectionNow();
-
-      setTimeout(() => {
-        resultMsg.textContent = '';
-        resultMsg.classList.remove('error');
-      }, 1200);
-    }
-  }
-
-  function clearAll() {
-    if (chain.length === 0) return;
-    clearSelectionNow();
-    resultMsg.textContent = '';
-    resultMsg.classList.remove('error', 'info');
-    playSound();
-  }
-
-  function findLetterAt(clientX, clientY) {
-    let best = null;
-    let bestDist = Infinity;
-    lettersPool.querySelectorAll('.letter').forEach(el => {
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const d = Math.hypot(clientX - cx, clientY - cy);
-      const hitRadius = r.width / 2 + 6;
-      if (d <= hitRadius && d < bestDist) {
-        best = el;
-        bestDist = d;
-      }
-    });
-    return best;
-  }
-
-  function paintLetter(letterEl) {
-    const id = letterEl.dataset.letterId;
-    if (lastPaintedId === id) return;
-
-    if (chain.length >= 2 && chain[chain.length - 2] === id) {
-      const removedId = chain.pop();
-      links.pop();
-      lastPaintedId = id;
-
-      const removedEl = lettersPool.querySelector(`.letter[data-letter-id="${removedId}"]`);
-      if (removedEl) {
-        removedEl.classList.add('rewind');
-        setTimeout(() => removedEl.classList.remove('rewind'), 300);
-      }
-
-      refreshLetterStates();
-      updateBuildBox();
-      redrawThreads();
-      playSound();
-      return;
-    }
-
-    if (chain.length === 0) {
-      chain = [id];
-      lastPaintedId = id;
-      refreshLetterStates();
-      updateBuildBox();
-      playSound();
-      return;
-    }
-
-    if (chain.includes(id)) {
-      lastPaintedId = id;
-      return;
-    }
-
-    const lastId = chain[chain.length - 1];
-
-    if (!areNeighbors(lastId, id)) {
-      letterEl.classList.add('reject');
-      setTimeout(() => letterEl.classList.remove('reject'), 400);
-      resultMsg.textContent = CONFIG.tooFarMsg;
-      resultMsg.classList.add('error');
-      clearTimeout(trailTimer);
-      trailTimer = setTimeout(() => {
-        resultMsg.textContent = '';
-        resultMsg.classList.remove('error');
-      }, 1200);
-      lastPaintedId = id;
-      return;
-    }
-
-    chain.push(id);
-    links.push({ from: lastId, to: id });
-    lastPaintedId = id;
-    refreshLetterStates();
-    updateBuildBox();
-    redrawThreads();
-    playSound();
-  }
-
-  function updateTrailDot(clientX, clientY, visible) {
-    const poolRect = lettersPool.getBoundingClientRect();
-    trailDot.style.left = (clientX - poolRect.left) + 'px';
-    trailDot.style.top  = (clientY - poolRect.top)  + 'px';
-    trailDot.style.opacity = visible ? '1' : '0';
-  }
-
-  function onPointerDown(e) {
-    isDrawing = true;
-    lastPaintedId = null;
-    updateTrailDot(e.clientX, e.clientY, true);
-    const letterEl = findLetterAt(e.clientX, e.clientY);
-    if (letterEl) paintLetter(letterEl);
-    e.preventDefault();
-  }
-
-  function onPointerMove(e) {
-    if (!isDrawing) return;
-    updateTrailDot(e.clientX, e.clientY, true);
-    const letterEl = findLetterAt(e.clientX, e.clientY);
-    if (letterEl) paintLetter(letterEl);
-    e.preventDefault();
-  }
-
-  function onPointerUp(e) {
-    if (!isDrawing) return;
-    isDrawing = false;
-    updateTrailDot(e.clientX, e.clientY, false);
-
-    clearTimeout(checkTimeout);
-    checkTimeout = setTimeout(() => {
-      checkWordOnRelease();
-    }, 30);
-  }
-
-  function saveProgress() {
-    try {
-      let count = parseInt(localStorage.getItem(CONFIG.exercisesStagesKey) || '0');
-      count += 1;
-      localStorage.setItem(CONFIG.exercisesStagesKey, count);
-      let solved = JSON.parse(localStorage.getItem(CONFIG.solvedListKey) || '[]');
-      if (!solved.includes(CONFIG.id)) {
-        solved.push(CONFIG.id);
-        localStorage.setItem(CONFIG.solvedListKey, JSON.stringify(solved));
-      }
-    } catch(e) { console.warn(e); }
-  }
-
-  function showWinOverlay() {
-    winOverlay.classList.add('show');
-    winOverlay.querySelectorAll('.paper-piece').forEach(el => el.remove());
-    const colors = ['#ffd54f','#ff8a65','#4fc3f7','#aed581','#f06292','#ba68c8','#fff176','#4db6ac','#ffb74d','#e57373','#81c784','#7986cb'];
-    const totalPieces = 80;
-    for (let i = 0; i < totalPieces; i++) {
-      const piece = document.createElement('div');
-      piece.className = 'paper-piece';
-      const fromRight = Math.random() > 0.5;
-      if (fromRight) { piece.style.right = (Math.random() * 15) + '%'; piece.style.left = 'auto'; }
-      else { piece.style.left = (Math.random() * 15) + '%'; piece.style.right = 'auto'; }
-      const w = Math.random() * 8 + 6;
-      const h = Math.random() * 12 + 8;
-      piece.style.width = w + 'px'; piece.style.height = h + 'px';
-      piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-      const shape = Math.random();
-      if (shape < 0.25) piece.style.borderRadius = '50%';
-      else if (shape < 0.45) piece.style.clipPath = 'polygon(50% 0%, 100% 100%, 0% 100%)';
-      else piece.style.borderRadius = '2px';
-      const duration = 2.5 + Math.random() * 2;
-      piece.style.animationDuration = duration + 's';
-      piece.style.animationDelay = (Math.random() * 0.8) + 's';
-      const drift = (Math.random() - 0.5) * 260;
-      piece.style.setProperty('--drift', drift + 'px');
-      const rot = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 720);
-      piece.style.setProperty('--rot', rot + 'deg');
-      winOverlay.appendChild(piece);
-      setTimeout(() => piece.remove(), (duration + 1) * 1000);
-    }
-  }
-
-  function playSound() {
-    if (clickSound) { clickSound.currentTime = 0; clickSound.play().catch(() => {}); }
-  }
-
-  buildClear.addEventListener('click', clearAll);
-  exitBtn.addEventListener('click', () => {
-    if (confirm(CONFIG.exitConfirmMessage)) { window.location.href = CONFIG.exitUrl; }
+    window.location.href = CONFIG.finishRedirectUrl;
   });
+};
 
-  lettersPool.addEventListener('pointerdown', onPointerDown);
-  document.addEventListener('pointermove', onPointerMove);
-  document.addEventListener('pointerup', onPointerUp);
-  document.addEventListener('pointercancel', onPointerUp);
-  window.addEventListener('resize', redrawThreads);
+/* ============================================================
+   🔙 زر الخروج
+   ============================================================ */
+document.getElementById('exitBtn').onclick = () => {
+  if (!confirm(CONFIG.exitConfirmMessage)) return;
 
-  renderStory();
-  renderLetters();
-  updateBuildBox();
+  try {
+    slideAudio.pause();
+    slideAudio.currentTime = 0;
+  } catch(_) {}
+
+  try { localStorage.removeItem(PAGE_KEY); } catch(_) {}
+
+  window.location.href = CONFIG.exitUrl;
+};
+
+/* ============================================================
+   🏆 تسجيل الدرس كمكتمل
+   ============================================================ */
+function markLessonAsSolved(lessonId) {
+  try {
+    let solvedList = [];
+    try {
+      solvedList = JSON.parse(localStorage.getItem(CONFIG.solvedListKey) || "[]");
+    } catch (_) { solvedList = []; }
+
+    if (solvedList.includes(lessonId)) return;
+
+    solvedList.push(lessonId);
+    localStorage.setItem(CONFIG.solvedListKey, JSON.stringify(solvedList));
+
+    const current  = parseInt(localStorage.getItem(CONFIG.lessonsStagesKey) || "0", 10);
+    const newCount = current + 1;
+    localStorage.setItem(CONFIG.lessonsStagesKey, String(newCount));
+  } catch (e) {
+    console.error("markLessonAsSolved error:", e);
+  }
+}
+
+/* ============================================================
+   🔊 صوت الأزرار (كل الأزرار ما عدا الاستماع)
+   ============================================================ */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  if (btn.id === 'listenBtn') return;
+
+  const s = document.getElementById('clickSound');
+  if (!s) return;
+  try {
+    s.pause();
+    s.currentTime = 0;
+    s.play().catch(() => {});
+  } catch(_) {}
+}, true);
+
+/* ============================================================
+   🚀 ابدأ من الصفحة الأولى
+   ============================================================ */
+(function init() {
+  try { localStorage.removeItem(PAGE_KEY); } catch(_) {}
+  showSlide(0);
 })();
 </script>
 
