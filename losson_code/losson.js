@@ -17,6 +17,7 @@ const hadithExplanation = document.getElementById('hadithExplanation');
 
 /* 🎧 عناصر الصوت */
 const listenBtn  = document.getElementById('listenBtn');
+let memorizeBtn = document.getElementById('memorizeBtn');
 const slideAudio = document.getElementById('slideAudio');
 let listenWrapper = document.getElementById('listenWrapper');
 const textBox = document.querySelector('.text-box');
@@ -30,12 +31,66 @@ const PAGE_KEY = "current_page_" + CONFIG.lessonId;
 
 let currentIndex = 0;
 
+let repeatPanel = document.getElementById('repeatPanel');
+let repeatStepNum = document.getElementById('repeatStepNum');
+let repeatStepText = document.getElementById('repeatStepText');
+let repeatNextBtn = document.getElementById('repeatNextBtn');
+let repeatNextIcon = document.getElementById('repeatNextIcon');
+let repeatNextLabel = document.getElementById('repeatNextLabel');
+let repeatActive = false;
+let repeatStage = 0;
+let repeatTimer = null;
+let repeatPartIndex = 0;
+let repeatParts = [];
+
+function ensureMemorizeUi() {
+  if (textBox && !memorizeBtn) {
+    memorizeBtn = document.createElement('button');
+    memorizeBtn.id = 'memorizeBtn';
+    memorizeBtn.className = 'memorize-btn';
+    memorizeBtn.type = 'button';
+    memorizeBtn.innerHTML = '<span>📖</span><span>احفظ</span>';
+  }
+
+  if (memorizeBtn) {
+    memorizeBtn.onclick = () => {
+      if (repeatActive) stopRepeat();
+      else startRepeat();
+    };
+  }
+
+  if (textBox && !repeatPanel) {
+    repeatPanel = document.createElement('div');
+    repeatPanel.id = 'repeatPanel';
+    repeatPanel.className = 'repeat-panel';
+    repeatPanel.hidden = true;
+    repeatPanel.innerHTML =
+      '<div class="repeat-step" id="repeatCurrentStep">' +
+      '<span class="step-num" id="repeatStepNum">1</span>' +
+      '<span class="step-text" id="repeatStepText">اسمع</span>' +
+      '</div>' +
+      '<button class="repeat-next-btn" id="repeatNextBtn" type="button" hidden>' +
+      '<span id="repeatNextIcon">⏭️</span><span id="repeatNextLabel">أكمل الحفظ</span>' +
+      '</button>';
+    const hadithInfoElement = textBox.querySelector('#hadithInfo');
+    if (hadithInfoElement) textBox.insertBefore(repeatPanel, hadithInfoElement);
+    else textBox.appendChild(repeatPanel);
+    repeatStepNum = repeatPanel.querySelector('#repeatStepNum');
+    repeatStepText = repeatPanel.querySelector('#repeatStepText');
+    repeatNextBtn = repeatPanel.querySelector('#repeatNextBtn');
+    repeatNextIcon = repeatPanel.querySelector('#repeatNextIcon');
+    repeatNextLabel = repeatPanel.querySelector('#repeatNextLabel');
+  }
+}
+
 /* ============================================================
    📄 عرض الصفحة
    ============================================================ */
 
 function showSlide(index) {
   const slide = CONFIG.slides[index];
+  ensureMemorizeUi();
+  stopRepeat();
   if (slide.image) {
     img.src = slide.image;
     img.hidden = false;
@@ -44,6 +99,7 @@ function showSlide(index) {
     img.hidden = true;
   }
   textEl.textContent = slide.text;
+  textEl.classList.remove('repeat-hidden');
 
   if (hadithInfo && hadithNarrator && hadithSource && hadithExplanation) {
     const info = slide.hadithInfo;
@@ -61,9 +117,13 @@ function showSlide(index) {
       listenWrapper.className = 'listen-wrapper';
       listenBtn.parentNode.insertBefore(listenWrapper, listenBtn);
       listenWrapper.appendChild(listenBtn);
+      if (memorizeBtn) listenWrapper.appendChild(memorizeBtn);
     }
 
     if (!listenWrapper) return;
+    if (memorizeBtn && !listenWrapper.contains(memorizeBtn)) {
+      listenWrapper.appendChild(memorizeBtn);
+    }
     const isLastPage = index === totalPages - 1;
     if (isLastPage) {
       textBox.insertBefore(listenWrapper, hadithInfo);
@@ -148,8 +208,9 @@ function stopSpeech() {
   speechUtterance = null;
 }
 
-function startSpeech(text) {
+function startSpeech(text, onEnd, rateOverride) {
   if (!('speechSynthesis' in window) || !text) {
+    if (typeof onEnd === 'function') onEnd();
     updateListenBtn(false);
     return;
   }
@@ -157,9 +218,20 @@ function startSpeech(text) {
   stopSpeech();
   speechUtterance = new SpeechSynthesisUtterance(text);
   speechUtterance.lang = 'ar-SA';
-  speechUtterance.rate = 0.85;
+  if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find(voice => /^ar(?:-|_)/i.test(voice.lang))
+      || voices.find(voice => typeof voice.lang === 'string' && voice.lang.toLowerCase().startsWith('ar'));
+    if (arabicVoice) speechUtterance.voice = arabicVoice;
+  }
+  speechUtterance.rate = (typeof rateOverride === 'number')
+    ? Math.max(0.82, Math.min(1, rateOverride))
+    : 0.85;
+  speechUtterance.pitch = 1;
+  speechUtterance.volume = 1;
   speechUtterance.onend = () => {
     speechUtterance = null;
+    if (typeof onEnd === 'function') onEnd();
     updateListenBtn(false);
   };
   window.speechSynthesis.speak(speechUtterance);
@@ -188,6 +260,162 @@ listenBtn.onclick = () => {
 
 /* 🔁 عند انتهاء الصوت تلقائيًا */
 slideAudio.addEventListener('ended', () => updateListenBtn(false));
+
+/* ============================================================
+   🆕 نظام الحفظ والتكرار
+   ============================================================ */
+function stopRepeat() {
+  repeatActive = false;
+  repeatStage = 0;
+  repeatPartIndex = 0;
+  repeatParts = [];
+  if (repeatTimer) {
+    clearTimeout(repeatTimer);
+    repeatTimer = null;
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  try { slideAudio.pause(); slideAudio.currentTime = 0; } catch(_) {}
+  if (repeatPanel) repeatPanel.hidden = true;
+  if (repeatNextBtn) repeatNextBtn.hidden = true;
+  if (memorizeBtn) memorizeBtn.classList.remove('active');
+  if (textEl) textEl.classList.remove('repeat-hidden');
+}
+
+function startRepeat() {
+  const slide = CONFIG.slides[currentIndex];
+  if (!slide) return;
+  try { slideAudio.pause(); slideAudio.currentTime = 0; } catch(_) {}
+  stopSpeech();
+  repeatActive = true;
+  memorizeBtn.classList.add('active');
+  repeatPanel.hidden = false;
+  repeatNextBtn.hidden = false;
+  showRepeatStage(1);
+
+  if (slide.audio) {
+    slideAudio.src = slide.audio;
+    slideAudio.currentTime = 0;
+    slideAudio.play().catch(() => startSpeech(slide.text));
+  } else {
+    startSpeech(slide.text);
+  }
+}
+
+function showRepeatStage(stage) {
+  repeatStage = stage;
+  repeatNextBtn.hidden = false;
+  if (stage === 1) {
+    repeatStepNum.textContent = "1";
+    repeatStepText.textContent = "اسمع";
+    repeatNextLabel.textContent = "أكمل الحفظ";
+    repeatNextIcon.textContent = "⏭️";
+    repeatNextBtn.onclick = enterStage2;
+  } else if (stage === 2) {
+    repeatStepNum.textContent = "2";
+    repeatStepText.textContent = "كرر ورائي";
+    repeatNextLabel.textContent = "أكمل الحفظ";
+    repeatNextIcon.textContent = "⏭️";
+    repeatNextBtn.onclick = enterStage3;
+  } else if (stage === 3) {
+    repeatStepNum.textContent = "3";
+    repeatStepText.textContent = "كرره على الحاضر";
+    repeatNextLabel.textContent = "أكمل الحفظ";
+    repeatNextIcon.textContent = "⏭️";
+    repeatNextBtn.onclick = enterStage3b;
+  } else if (stage === 3.5) {
+    repeatStepNum.textContent = "3";
+    repeatStepText.textContent = "كرره على الحاضر مرة أخرى 😊";
+    repeatNextLabel.textContent = "أكمل الحفظ";
+    repeatNextIcon.textContent = "⏭️";
+    repeatNextBtn.onclick = enterStage4;
+  } else if (stage === 4) {
+    repeatStepNum.textContent = "4";
+    repeatStepText.textContent = "كرره على الغائب";
+    repeatNextLabel.textContent = "أتممت الحفظ";
+    repeatNextIcon.textContent = "🎉";
+    repeatNextBtn.onclick = stopRepeat;
+  }
+}
+
+function enterStage2() {
+  if (!repeatActive) return;
+  try { slideAudio.pause(); slideAudio.currentTime = 0; } catch(_) {}
+  stopSpeech();
+  const slide = CONFIG.slides[currentIndex];
+  showRepeatStage(2);
+
+  // تشغيل ملف الصوت نفسه الذي يستخدمه زر "اسمع" وبسرعته الطبيعية.
+  if (slide.audio) {
+    slideAudio.src = slide.audio;
+    slideAudio.currentTime = 0;
+    slideAudio.play().catch(() => {
+      startSpeech(slide.text || "", null, 1);
+    });
+    return;
+  }
+
+  startSpeech(slide.text || "", null, 1);
+}
+
+function splitTextByStopPoints(text, stopPoints) {
+  if (!text) return [];
+  const words = text.split(/\s+/).filter(word => word.length > 0);
+  if (!words.length) return [];
+  const result = [];
+  let start = 0;
+  stopPoints.forEach(point => {
+    const end = Math.min((point.index || 0) + 1, words.length);
+    if (end > start) {
+      const part = words.slice(start, end).join(" ").trim();
+      if (part) result.push({ text: part, pauseAfter: point.pauseAfter || 0 });
+      start = end;
+    }
+  });
+  if (start < words.length) {
+    const remaining = words.slice(start).join(" ").trim();
+    if (remaining) result.push({ text: remaining, pauseAfter: 0 });
+  }
+  return result;
+}
+
+function runStage2WithStopPoints(slowRate) {
+  if (!repeatActive || repeatPartIndex >= repeatParts.length) return;
+  const part = repeatParts[repeatPartIndex];
+  startSpeech(part.text, () => {
+    if (!repeatActive) return;
+    const advance = () => {
+      repeatPartIndex++;
+      runStage2WithStopPoints(slowRate);
+    };
+    if (part.pauseAfter > 0) {
+      repeatTimer = setTimeout(advance, part.pauseAfter * 1000);
+    } else {
+      advance();
+    }
+  }, slowRate);
+}
+
+function enterStage3() {
+  if (!repeatActive) return;
+  textEl.classList.remove("repeat-hidden");
+  showRepeatStage(3);
+}
+
+function enterStage3b() {
+  if (!repeatActive) return;
+  try { slideAudio.pause(); slideAudio.currentTime = 0; } catch(_) {}
+  stopSpeech();
+  textEl.classList.remove("repeat-hidden");
+  showRepeatStage(3.5);
+}
+
+function enterStage4() {
+  if (!repeatActive) return;
+  try { slideAudio.pause(); slideAudio.currentTime = 0; } catch(_) {}
+  stopSpeech();
+  textEl.classList.add("repeat-hidden");
+  showRepeatStage(4);
+}
 
 /* ============================================================
    🎉 تشغيل تأثير الفوز
@@ -249,6 +477,7 @@ nextBtn.onclick = () => {
     slideAudio.currentTime = 0;
   } catch(_) {}
   updateListenBtn(false);
+  stopRepeat();
 
   /* 🎊 شغّل تأثير الفوز ثم انتقل */
   showWinCelebration(() => {
@@ -275,6 +504,7 @@ document.getElementById('exitBtn').onclick = () => {
     slideAudio.pause();
     slideAudio.currentTime = 0;
   } catch(_) {}
+  stopRepeat();
 
   try {
     localStorage.removeItem(PAGE_KEY);

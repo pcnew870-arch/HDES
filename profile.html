@@ -218,6 +218,91 @@
 
   #avatarInput { display: none; }
 
+  .avatar-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .avatar-picker[hidden] { display: none; }
+
+  .avatar-picker-box {
+    width: min(520px, 100%);
+    max-height: min(720px, calc(100vh - 40px));
+    overflow-y: auto;
+    background: var(--box-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.28);
+  }
+
+  .avatar-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .avatar-picker-header h3 {
+    font-size: 18px;
+  }
+
+  .avatar-picker-close {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--box-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  .avatar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .avatar-action {
+    min-height: 46px;
+    border: 1px solid var(--frame-color);
+    border-radius: 10px;
+    background: var(--frame-color);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .preset-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .preset-avatar {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #eee;
+  }
+
+  .preset-avatar:hover,
+  .preset-avatar.selected {
+    border-color: var(--frame-color);
+  }
+
   .name-row {
     display: flex; gap: 8px;
     max-width: 340px;
@@ -534,6 +619,7 @@
     .player-card { padding: 14px 12px; margin-bottom: 14px; }
     .avatar-wrapper { width: 80px; height: 80px; margin-bottom: 10px; }
     .avatar-edit-badge { width: 22px; height: 22px; font-size: 10px; }
+    .preset-avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .name-row { max-width: 100%; }
     .name-input { padding: 8px 10px; font-size: 13px; }
     .save-btn.visible { padding: 8px 14px; font-size: 12px; max-width: 100%; }
@@ -644,7 +730,7 @@
       <h2 class="achievements-heading" id="achievementsHeading">🏅 الإنجازات</h2>
       <div class="achievements-summary" aria-live="polite">
         <span>المنجز</span>
-        <strong id="achievementsCount">0 من 7</strong>
+        <strong id="achievementsCount">0 من 0</strong>
         <span>إنجازات</span>
       </div>
       <div class="achievements-grid" id="achievementsGrid"></div>
@@ -654,6 +740,22 @@
 </div>
 
 <div class="bottom-frame"></div>
+
+<div class="avatar-picker" id="avatarPicker" hidden>
+  <div class="avatar-picker-box" role="dialog" aria-modal="true" aria-labelledby="avatarPickerTitle">
+    <div class="avatar-picker-header">
+      <h3 id="avatarPickerTitle">اختر صورة الملف الشخصي</h3>
+      <button class="avatar-picker-close" id="avatarPickerClose" type="button" aria-label="إغلاق">×</button>
+    </div>
+
+    <div class="avatar-actions">
+      <button class="avatar-action" id="openGalleryBtn" type="button">📷 من المعرض</button>
+      <button class="avatar-action" id="showPresetsBtn" type="button">🖼️ صور جاهزة</button>
+    </div>
+
+    <div class="preset-avatar-grid" id="presetAvatarGrid" hidden></div>
+  </div>
+</div>
 
 <script>
 /* ============================================================
@@ -874,9 +976,40 @@ const AvatarDB = {
 const avatarWrapper = document.getElementById("avatarWrapper");
 const avatarImg     = document.getElementById("avatarImg");
 const avatarInput   = document.getElementById("avatarInput");
+const avatarPicker  = document.getElementById("avatarPicker");
+const avatarPickerClose = document.getElementById("avatarPickerClose");
+const openGalleryBtn = document.getElementById("openGalleryBtn");
+const showPresetsBtn = document.getElementById("showPresetsBtn");
+const presetAvatarGrid = document.getElementById("presetAvatarGrid");
 const playerName    = document.getElementById("playerName");
 const saveBtn       = document.getElementById("saveBtn");
 const saveMsg       = document.getElementById("saveMsg");
+
+const PRESET_AVATARS = [
+  "لقطة الشاشة 2026-12-21 013914.png",
+  "لقطة الشاشة 2026-12-21 013928.png",
+  "لقطة الشاشة 2026-12-21 013941.png",
+  "لقطة الشاشة 2026-12-21 014002.png",
+  "لقطة الشاشة 2026-12-21 014015.png",
+  "لقطة الشاشة 2026-12-21 014040.png",
+  "لقطة الشاشة 2026-12-21 014052.png",
+  "لقطة الشاشة 2026-12-21 014105.png"
+];
+
+function renderPresetAvatars() {
+  if (!presetAvatarGrid) return;
+  presetAvatarGrid.replaceChildren();
+
+  PRESET_AVATARS.forEach((fileName, index) => {
+    const source = `photo/p.ph/${fileName}`;
+    const image = document.createElement("img");
+    image.className = "preset-avatar";
+    image.src = source;
+    image.alt = `صورة جاهزة ${index + 1}`;
+    image.dataset.avatar = source;
+    presetAvatarGrid.appendChild(image);
+  });
+}
 
 let originalName = "";
 let avatarObjectUrl = null;
@@ -896,6 +1029,7 @@ function displayAvatar(image) {
 
 async function loadPlayerData() {
   const savedName   = localStorage.getItem(CONFIG.player.nameKey);
+  const presetAvatar = localStorage.getItem("profile_preset_avatar");
 
   if (savedName) {
     playerName.value = savedName;
@@ -906,7 +1040,15 @@ async function loadPlayerData() {
     const savedAvatar = await AvatarDB.get();
     if (savedAvatar) {
       displayAvatar(savedAvatar);
+      if (typeof savedAvatar === "string" && presetAvatarGrid) {
+        presetAvatarGrid.querySelectorAll(".preset-avatar").forEach(img => {
+          img.classList.toggle("selected", img.dataset.avatar === savedAvatar);
+        });
+      }
     } else {
+      if (presetAvatar) {
+        displayAvatar(presetAvatar);
+      } else {
       const legacyAvatar = localStorage.getItem(CONFIG.player.avatarKey);
       if (legacyAvatar) {
         displayAvatar(legacyAvatar);
@@ -919,6 +1061,7 @@ async function loadPlayerData() {
         }
       } else if (savedName) {
         avatarImg.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(savedName)}&size=200&background=2e7d32&color=fff`;
+      }
       }
     }
   } catch (err) {
@@ -939,7 +1082,51 @@ function updateSaveButtonVisibility() {
 playerName.addEventListener("input", updateSaveButtonVisibility);
 
 avatarWrapper.onclick = () => {
+  avatarPicker.hidden = false;
+};
+
+avatarPickerClose.onclick = () => {
+  avatarPicker.hidden = true;
+};
+
+avatarPicker.onclick = (event) => {
+  if (event.target === avatarPicker) avatarPicker.hidden = true;
+};
+
+openGalleryBtn.onclick = () => {
   avatarInput.click();
+};
+
+showPresetsBtn.onclick = () => {
+  renderPresetAvatars();
+  const selectedAvatar = localStorage.getItem("profile_preset_avatar");
+  if (selectedAvatar) {
+    presetAvatarGrid.querySelectorAll(".preset-avatar").forEach(img => {
+      img.classList.toggle("selected", img.dataset.avatar === selectedAvatar);
+    });
+  }
+  presetAvatarGrid.hidden = false;
+  presetAvatarGrid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+
+presetAvatarGrid.onclick = async (event) => {
+  const preset = event.target.closest(".preset-avatar");
+  if (!preset) return;
+
+  const source = preset.dataset.avatar;
+  try {
+    await AvatarDB.put(source);
+  } catch (err) {
+    console.error("تعذر حفظ الصورة الجاهزة:", err);
+  }
+
+  localStorage.removeItem(CONFIG.player.avatarKey);
+  localStorage.setItem("profile_preset_avatar", source);
+  displayAvatar(source);
+  presetAvatarGrid.querySelectorAll(".preset-avatar").forEach(img => img.classList.remove("selected"));
+  preset.classList.add("selected");
+  avatarPicker.hidden = true;
+  showMsg("✅ تم اختيار الصورة");
 };
 
 avatarInput.onchange = async (e) => {
@@ -956,6 +1143,9 @@ avatarInput.onchange = async (e) => {
     await AvatarDB.put(file);
     displayAvatar(file);
     localStorage.removeItem(CONFIG.player.avatarKey);
+    localStorage.removeItem("profile_preset_avatar");
+    presetAvatarGrid.querySelectorAll(".preset-avatar").forEach(img => img.classList.remove("selected"));
+    avatarPicker.hidden = true;
     showMsg("✅ تم حفظ الصورة محلياً");
   } catch (err) {
     showMsg("❌ تعذر حفظ الصورة في مساحة التخزين المتاحة", true);
@@ -1048,6 +1238,12 @@ const ACHIEVEMENTS = [
     isComplete: progress => progress.lessons >= 3
   },
   {
+    title: "قارئ مثابر",
+    requirement: "أكمل حفظ خمسة أحاديث",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.lessons >= 5
+  },
+  {
     title: "حفظ سبع أحاديث",
     requirement: "أكمل الأحاديث السبعة",
     image: "photo/انجاز.png",
@@ -1060,10 +1256,40 @@ const ACHIEVEMENTS = [
     isComplete: progress => progress.exercises >= 1
   },
   {
+    title: "متمرن نشيط",
+    requirement: "أكمل ثلاثة تمارين",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.exercises >= 3
+  },
+  {
+    title: "خبير التمارين",
+    requirement: "أكمل خمسة تمارين",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.exercises >= 5
+  },
+  {
+    title: "سيد التحديات",
+    requirement: "أكمل سبعة تمارين",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.exercises >= 7
+  },
+  {
     title: "إنجاز 10 مراحل",
     requirement: "أكمل عشرة دروس و تمارين",
     image: "photo/انجاز.png",
     isComplete: progress => progress.total >= 10
+  },
+  {
+    title: "إنجاز 20 مرحلة",
+    requirement: "أكمل عشرين درسًا وتمرينًا",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.total >= 20
+  },
+  {
+    title: "إنجاز 30 مرحلة",
+    requirement: "أكمل ثلاثين درسًا وتمرينًا",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.total >= 30
   },
   {
     title: "الدخول 3 أيام متتالية",
@@ -1076,6 +1302,30 @@ const ACHIEVEMENTS = [
     requirement: "واصل الدخول إلى التطبيق أسبوعًا كاملًا",
     image: "photo/انجاز.png",
     isComplete: progress => progress.visitStreak >= 7
+  },
+  {
+    title: "الدخول أسبوعين متتاليين",
+    requirement: "افتح التطبيق 14 يومًا متتاليًا",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.visitStreak >= 14
+  },
+  {
+    title: "عضو مخلص",
+    requirement: "افتح التطبيق 30 يومًا متتاليًا",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.visitStreak >= 30
+  },
+  {
+    title: "عشرة أيام دخول",
+    requirement: "ادخل إلى التطبيق في عشرة أيام مختلفة",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.visitDays >= 10
+  },
+  {
+    title: "شهر من التعلم",
+    requirement: "ادخل إلى التطبيق في ثلاثين يومًا مختلفًا",
+    image: "photo/انجاز.png",
+    isComplete: progress => progress.visitDays >= 30
   }
 ];
 
@@ -1086,11 +1336,21 @@ function renderAchievements() {
 
   const solvedLessons = getSolvedLessonsList();
   const solvedExercises = getSolvedExercisesList();
+  let visitDays = 0;
+  try {
+    const savedVisitDates = JSON.parse(localStorage.getItem("app_visit_dates") || "[]");
+    visitDays = Array.isArray(savedVisitDates)
+      ? new Set(savedVisitDates.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date))).size
+      : 0;
+  } catch (_) {
+    visitDays = 0;
+  }
   const progress = {
     lessons: solvedLessons.length,
     exercises: solvedExercises.length,
     total: solvedLessons.length + solvedExercises.length,
-    visitStreak: Number(localStorage.getItem("app_visit_streak")) || 0
+    visitStreak: Number(localStorage.getItem("app_visit_streak")) || 0,
+    visitDays
   };
   const completedCount = ACHIEVEMENTS.filter(item => item.isComplete(progress)).length;
 
@@ -1237,6 +1497,7 @@ async function refreshStats() {
 
 (async () => {
   createAnimatedBackground();
+  renderPresetAvatars();
   await loadPlayerData();
   await refreshStats();
 

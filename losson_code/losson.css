@@ -22,6 +22,11 @@
   --hadith-info-bg: #eef4ff;
   --hadith-info-border: #c9d8f2;
   --hadith-info-accent: #3569a8;
+  --repeat-bg: #fff3e0;
+  --repeat-border: #ffb74d;
+  --repeat-accent: #e65100;
+  --repeat-btn-bg: #ef6c00;
+  --repeat-btn-hover: #e65100;
 
   /* ---- الألوان الأساسية للصفحة ---- */
   --bg-page: #f5f3ee;          /* خلفية الصفحة */
@@ -291,8 +296,11 @@ body {
 .listen-wrapper {
   display: flex;
   justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
   margin-top: 14px;
   margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
 .has-listen-below > .text-box {
@@ -460,6 +468,112 @@ html[data-theme="dark"] .listen-btn.playing {
   color: #ffffff;
 }
 
+.memorize-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  background: var(--repeat-btn-bg);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: var(--font-listen-btn);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 10px rgba(239,108,0,0.35);
+  font-family: inherit;
+}
+.memorize-btn:hover {
+  transform: translateY(-2px);
+  background: var(--repeat-btn-hover);
+  box-shadow: 0 5px 16px rgba(230,81,0,0.5);
+}
+.memorize-btn.active {
+  background: #c62828;
+  box-shadow: 0 3px 10px rgba(198,40,40,0.4);
+}
+
+.repeat-panel {
+  margin-top: 18px;
+  padding: 18px 20px;
+  background: var(--repeat-bg);
+  border: 1px solid var(--repeat-border);
+  border-right: 4px solid var(--repeat-accent);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+  animation: fadeIn 0.35s ease;
+}
+.repeat-panel[hidden] { display: none; }
+
+.repeat-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--repeat-accent);
+  line-height: 1.7;
+}
+.repeat-step:last-child { margin-bottom: 0; }
+.repeat-step .step-num {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--repeat-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 3px;
+}
+.repeat-step .step-text { flex: 1; }
+.repeat-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 22px;
+  background: var(--repeat-accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(230,81,0,0.35);
+  font-family: inherit;
+}
+.repeat-next-btn[hidden] { display: none; }
+.slide-text.repeat-hidden {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+html[data-theme="dark"] .repeat-panel {
+  background: #30291f;
+  border-color: #7a5a32;
+  border-right-color: #ffab40;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.28);
+}
+html[data-theme="dark"] .repeat-step,
+html[data-theme="dark"] .repeat-next-btn {
+  color: #fff3e0;
+}
+html[data-theme="dark"] .memorize-btn {
+  background: #b85a18;
+  color: #fff;
+}
+html[data-theme="dark"] .repeat-next-btn {
+  background: #a84f12;
+}
+
 
 /* ============================================================
    🎉 تأثير الفوز (Win Overlay)
@@ -620,6 +734,13 @@ html[data-theme="dark"] .listen-btn.playing {
     font-size: 14px;
     padding: 9px 18px;
   }
+  .memorize-btn,
+  .repeat-next-btn {
+    font-size: 14px;
+    padding: 9px 18px;
+  }
+  .repeat-panel { padding: 14px 14px; }
+  .repeat-step { font-size: 16px; }
   .listen-icon {
     font-size: 16px;
   }
