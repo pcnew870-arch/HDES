@@ -4,6 +4,9 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -24,6 +27,7 @@ import java.util.Set;
 public final class NativeNotifications {
     public static final int NOTIFICATION_PERMISSION_REQUEST = 4102;
     private static final String TAG = "NativeNotifications";
+    private static final String ACHIEVEMENT_CHANNEL_ID = "hadeeth_achievements";
 
     private final Activity activity;
 
@@ -47,6 +51,50 @@ public final class NativeNotifications {
     @JavascriptInterface
     public String getNotificationStatus() {
         return getNotificationStatus(activity);
+    }
+
+    @JavascriptInterface
+    public String showAchievementNotification(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return "error";
+        }
+        if (!notificationsEnabled(activity)) {
+            return "notification_permission";
+        }
+
+        NotificationManager notificationManager =
+                (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    ACHIEVEMENT_CHANNEL_ID,
+                    "إنجازات حديث",
+                    NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("إشعارات إكمال الدروس والتمارين والإنجازات");
+            notificationManager.createNotificationChannel(channel);
+        }
+
+        Intent openApp = new Intent(activity, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent contentIntent = PendingIntent.getActivity(
+                activity,
+                0,
+                openApp,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(activity, ACHIEVEMENT_CHANNEL_ID)
+                : new Notification.Builder(activity);
+        Notification notification = builder
+                .setSmallIcon(R.mipmap.ic_launcher_full)
+                .setContentTitle("إنجاز جديد في تطبيق حديث")
+                .setContentText(message)
+                .setStyle(new Notification.BigTextStyle().bigText(message))
+                .setContentIntent(contentIntent)
+                .setAutoCancel(true)
+                .build();
+
+        notificationManager.notify(("achievement-" + message).hashCode(), notification);
+        return "shown";
     }
 
     static String getNotificationStatus(Context context) {

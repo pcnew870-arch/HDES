@@ -217,7 +217,7 @@ final class SiteSynchronizer {
 
             String mimeType = getMimeType(cachedFile.getName());
             Map<String, String> headers = new HashMap<>();
-            headers.put("Cache-Control", "no-store");
+            headers.put("Cache-Control", "private, max-age=31536000");
             headers.put("X-Content-Type-Options", "nosniff");
             String encoding = isTextContent(mimeType) ? "UTF-8" : null;
             return new WebResourceResponse(

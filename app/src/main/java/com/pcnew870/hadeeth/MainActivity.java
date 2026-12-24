@@ -3,7 +3,9 @@ package com.pcnew870.hadeeth;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -26,6 +28,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -63,6 +66,17 @@ public class MainActivity extends Activity {
     private int pendingChangeCount;
     private boolean syncRunning;
     private long lastSyncStartedAt;
+    private static final int AVATAR_FILE_PICKER_REQUEST = 1001;
+    private static final int UNKNOWN_SOURCES_REQUEST = 1002;
+    private ValueCallback<Uri[]> avatarFileCallback;
+    private AppUpdater appUpdater;
+    private AppUpdater.AppUpdate pendingAppUpdate;
+    private java.io.File pendingUpdateApk;
+    private AlertDialog appUpdateDialog;
+    private AlertDialog appUpdateDownloadDialog;
+    private ProgressBar appUpdateProgress;
+    private TextView appUpdateStatus;
+    private boolean appUpdateChecked;
 
     private final Runnable periodicSync = new Runnable() {
         @Override
@@ -76,6 +90,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         siteSynchronizer = new SiteSynchronizer(this);
+        appUpdater = new AppUpdater(this);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(GREEN);
@@ -93,6 +108,7 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         webView.addJavascriptInterface(
                 new NativeNotifications(this), "AndroidNotifications");
 
@@ -131,10 +147,37 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
-                progressBar.setVisibility(
-                        newProgress == 100 ? View.GONE : View.VISIBLE);
+                progressBar.setVisibility(View.GONE);
             }
 
+            @Override
+            public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> filePathCallback,
+                    FileChooserParams fileChooserParams) {
+                if (avatarFileCallback != null) {
+                    avatarFileCallback.onReceiveValue(null);
+                }
+                avatarFileCallback = filePathCallback;
+                try {
+                    Intent chooserIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    chooserIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                    chooserIntent.setType("image/*");
+                    chooserIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                    Intent pickerIntent = Intent.createChooser(
+                            chooserIntent, "اختر صورة الملف الشخصي");
+                    startActivityForResult(pickerIntent, AVATAR_FILE_PICKER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException exception) {
+                    avatarFileCallback.onReceiveValue(null);
+                    avatarFileCallback = null;
+                    Toast.makeText(
+                            MainActivity.this,
+                            R.string.avatar_picker_unavailable,
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+            }
         });
 
         webView.setWebViewClient(new WebViewClient() {
@@ -210,6 +253,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!appUpdateChecked) {
+            appUpdateChecked = true;
+            checkForFullAppUpdate();
+        }
         if (webView != null) {
             webView.evaluateJavascript(
                     "window.dispatchEvent(new Event('native-notification-permission-change'));",
@@ -226,6 +273,40 @@ public class MainActivity extends Activity {
         }
         syncHandler.removeCallbacks(periodicSync);
         syncHandler.postDelayed(periodicSync, SYNC_INTERVAL_MS);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == UNKNOWN_SOURCES_REQUEST) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && getPackageManager().canRequestPackageInstalls()
+                    && pendingUpdateApk != null) {
+                installDownloadedApk(pendingUpdateApk);
+            }
+            return;
+        }
+        if (requestCode != AVATAR_FILE_PICKER_REQUEST) {
+            return;
+        }
+        if (avatarFileCallback == null) {
+            return;
+        }
+
+        Uri[] selectedFiles = null;
+        if (resultCode == Activity.RESULT_OK && data != null) {
+            ClipData clipData = data.getClipData();
+            if (clipData != null && clipData.getItemCount() > 0) {
+                selectedFiles = new Uri[clipData.getItemCount()];
+                for (int i = 0; i < clipData.getItemCount(); i++) {
+                    selectedFiles[i] = clipData.getItemAt(i).getUri();
+                }
+            } else if (data.getData() != null) {
+                selectedFiles = new Uri[]{data.getData()};
+            }
+        }
+        avatarFileCallback.onReceiveValue(selectedFiles);
+        avatarFileCallback = null;
     }
 
     @Override
@@ -268,6 +349,10 @@ public class MainActivity extends Activity {
         if (updateDialog != null) {
             updateDialog.dismiss();
         }
+        if (appUpdateDialog != null) {
+            appUpdateDialog.dismiss();
+        }
+        dismissAppUpdateDownloadDialog();
         dismissUpdateDownloadDialog();
         if (webView != null) {
             webView.destroy();
@@ -682,6 +767,173 @@ public class MainActivity extends Activity {
         return new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    private void checkForFullAppUpdate() {
+        syncExecutor.execute(() -> appUpdater.check(new AppUpdater.Listener() {
+            @Override
+            public void onUpdateAvailable(AppUpdater.AppUpdate update) {
+                runOnUiThread(() -> showFullAppUpdateDialog(update));
+            }
+
+            @Override
+            public void onProgress(int percent) {
+                runOnUiThread(() -> updateFullAppDownloadProgress(percent));
+            }
+
+            @Override
+            public void onDownloadComplete(java.io.File apk) {
+                runOnUiThread(() -> {
+                    dismissAppUpdateDownloadDialog();
+                    pendingUpdateApk = apk;
+                    installDownloadedApk(apk);
+                });
+            }
+
+            @Override
+            public void onNoUpdate() {
+            }
+
+            @Override
+            public void onFailed(Exception exception) {
+            }
+        }));
+    }
+
+    private void showFullAppUpdateDialog(AppUpdater.AppUpdate update) {
+        if (isFinishing() || isDestroyed() || appUpdateDialog != null) {
+            return;
+        }
+        pendingAppUpdate = update;
+        appUpdateDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.app_update_available_title)
+                .setMessage(getString(R.string.app_update_available_message)
+                        + "\n\nالإصدار " + update.versionName)
+                .setPositiveButton(R.string.app_update_yes,
+                        (dialog, which) -> startFullAppUpdateDownload(update))
+                .setNegativeButton(R.string.update_later, (dialog, which) -> { })
+                .create();
+        appUpdateDialog.setOnDismissListener(dialog -> appUpdateDialog = null);
+        appUpdateDialog.show();
+        appUpdateDialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(UPDATE_BLUE);
+    }
+
+    private void startFullAppUpdateDownload(AppUpdater.AppUpdate update) {
+        showAppUpdateDownloadDialog();
+        syncExecutor.execute(() -> appUpdater.download(
+                update,
+                new AppUpdater.Listener() {
+                    @Override
+                    public void onUpdateAvailable(AppUpdater.AppUpdate update) {
+                    }
+
+                    @Override
+                    public void onProgress(int percent) {
+                        runOnUiThread(() -> updateFullAppDownloadProgress(percent));
+                    }
+
+                    @Override
+                    public void onDownloadComplete(java.io.File apk) {
+                        runOnUiThread(() -> {
+                            dismissAppUpdateDownloadDialog();
+                            pendingUpdateApk = apk;
+                            installDownloadedApk(apk);
+                        });
+                    }
+
+                    @Override
+                    public void onNoUpdate() {
+                    }
+
+                    @Override
+                    public void onFailed(Exception exception) {
+                        runOnUiThread(() -> {
+                            dismissAppUpdateDownloadDialog();
+                            Toast.makeText(
+                                    MainActivity.this,
+                                    R.string.app_update_failed,
+                                    Toast.LENGTH_LONG).show();
+                        });
+                    }
+                }));
+    }
+
+    private void showAppUpdateDownloadDialog() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(24), dp(8), dp(24), dp(16));
+
+        appUpdateProgress = new ProgressBar(
+                this, null, android.R.attr.progressBarStyleHorizontal);
+        appUpdateProgress.setIndeterminate(false);
+        appUpdateProgress.setMax(100);
+        appUpdateProgress.setProgress(0);
+        appUpdateProgress.setProgressTintList(
+                android.content.res.ColorStateList.valueOf(UPDATE_BLUE));
+        content.addView(appUpdateProgress, matchWidth());
+
+        appUpdateStatus = new TextView(this);
+        appUpdateStatus.setText(getString(
+                R.string.app_update_downloading_progress, 0));
+        appUpdateStatus.setTextSize(16);
+        appUpdateStatus.setPadding(0, dp(12), 0, 0);
+        content.addView(appUpdateStatus, matchWidth());
+
+        appUpdateDownloadDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.app_update_downloading_title)
+                .setView(content)
+                .setCancelable(false)
+                .create();
+        appUpdateDownloadDialog.show();
+    }
+
+    private void updateFullAppDownloadProgress(int percent) {
+        if (appUpdateProgress != null && appUpdateStatus != null) {
+            appUpdateProgress.setProgress(percent);
+            appUpdateStatus.setText(getString(
+                    R.string.app_update_downloading_progress, percent));
+        }
+    }
+
+    private void dismissAppUpdateDownloadDialog() {
+        if (appUpdateDownloadDialog != null) {
+            appUpdateDownloadDialog.dismiss();
+            appUpdateDownloadDialog = null;
+        }
+        appUpdateProgress = null;
+        appUpdateStatus = null;
+    }
+
+    private void installDownloadedApk(java.io.File apk) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(
+                    this,
+                    R.string.app_update_install_permission,
+                    Toast.LENGTH_LONG).show();
+            Intent settingsIntent = new Intent(
+                    android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(settingsIntent, UNKNOWN_SOURCES_REQUEST);
+            return;
+        }
+
+        Uri apkUri = ApkFileProvider.uriForApk(this, apk);
+        Intent installIntent = new Intent(Intent.ACTION_VIEW);
+        installIntent.setDataAndType(
+                apkUri,
+                "application/vnd.android.package-archive");
+        installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(installIntent);
+        } catch (ActivityNotFoundException exception) {
+            Log.e("MainActivity", "No package installer is available.", exception);
+            Toast.makeText(
+                    this,
+                    R.string.app_update_failed,
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void reloadUpdatedSite() {

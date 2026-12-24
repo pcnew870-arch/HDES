@@ -16,11 +16,20 @@
   if (lessonName) lessonName.textContent = CONFIG.id;
 
   /* ---------- بناء الواجهة ---------- */
+  function shuffle(items) {
+    const shuffled = [...items];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+    }
+    return shuffled;
+  }
+
   function render() {
     dropZone.innerHTML = '';
     itemsPool.innerHTML = '';
 
-    const shuffled = [...CONFIG.items].sort(() => Math.random() - 0.5);
+    const shuffled = shuffle(CONFIG.items);
 
     // بناء الفراغات (الأسئلة) بالترتيب
     CONFIG.items.forEach((item, index) => {
@@ -126,13 +135,7 @@
 
   /* ---------- إعادة تعيين ---------- */
   function resetExercise() {
-    document.querySelectorAll('.drop-slot .drag-item').forEach(dragEl => {
-      returnToPool(dragEl);
-    });
-    updateSlotsState();
-    resultMsg.textContent = '';
-    resultMsg.classList.remove('error');
-    winOverlay.classList.remove('show');
+    render();
   }
 
   /* ---------- التحقق ---------- */

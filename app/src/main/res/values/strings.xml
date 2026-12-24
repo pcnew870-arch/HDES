@@ -21,4 +21,13 @@
     <string name="suggestion_email_unavailable">لم يتم العثور على تطبيق بريد لإرسال الاقتراح.</string>
     <string name="notification_settings_unavailable">تعذر فتح إعدادات الإشعارات. افتح إعدادات التطبيق يدوياً.</string>
     <string name="reminder_notification_title">تذكير من تطبيق حديث</string>
+    <string name="avatar_picker_unavailable">تعذر فتح معرض الصور على هذا الجهاز.</string>
+    <string name="app_update_available_title">تحديث جديد للتطبيق</string>
+    <string name="app_update_available_message">يتوفر إصدار جديد من تطبيق حديث. هل تريد تنزيله وتثبيته؟</string>
+    <string name="app_update_yes">نعم، حدث التطبيق</string>
+    <string name="app_update_downloading_title">جاري تنزيل تحديث التطبيق</string>
+    <string name="app_update_downloading_progress">نسبة اكتمال تنزيل التحديث: %1$d%%</string>
+    <string name="app_update_failed">تعذر تنزيل تحديث التطبيق. حاول مرة أخرى لاحقاً.</string>
+    <string name="app_update_install_permission">اسمح بتثبيت التطبيقات من هذا التطبيق لإكمال التحديث.</string>
+    <string name="app_update_no_release">لم يتم نشر حزمة التحديث بعد.</string>
 </resources>

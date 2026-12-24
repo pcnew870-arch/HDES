@@ -92,7 +92,19 @@ function showSlide(index) {
   ensureMemorizeUi();
   stopRepeat();
   if (slide.image) {
-    img.src = slide.image;
+    img.onerror = () => {
+      img.removeAttribute('src');
+      img.hidden = true;
+      console.warn("تعذر عرض صورة الشريحة:", slide.image);
+    };
+    img.onload = () => {
+      img.hidden = false;
+    };
+    try {
+      img.src = encodeURI(new URL(slide.image, window.location.href).href);
+    } catch (_) {
+      img.src = slide.image;
+    }
     img.hidden = false;
   } else {
     img.removeAttribute('src');
@@ -103,10 +115,18 @@ function showSlide(index) {
 
   if (hadithInfo && hadithNarrator && hadithSource && hadithExplanation) {
     const info = slide.hadithInfo;
-    hadithNarrator.textContent = info ? info.narrator : '';
-    hadithSource.textContent = info ? info.source : '';
-    hadithExplanation.textContent = info ? info.explanation : '';
-    hadithInfo.hidden = !info;
+    const narrator = info && typeof info.narrator === 'string' ? info.narrator.trim() : '';
+    const source = info && typeof info.source === 'string' ? info.source.trim() : '';
+    const explanation = info && typeof info.explanation === 'string' ? info.explanation.trim() : '';
+
+    hadithNarrator.textContent = narrator;
+    hadithSource.textContent = source;
+    hadithExplanation.textContent = explanation;
+
+    hadithNarrator.closest('p').hidden = !narrator;
+    hadithSource.closest('p').hidden = !source;
+    hadithExplanation.closest('p').hidden = !explanation;
+    hadithInfo.hidden = !(narrator || source || explanation);
   }
 
   /* 🔊 وضع زر الاستماع: ملتحم بالمربع في الصفحات العادية، وداخل المربع في الصفحة الأخيرة */
