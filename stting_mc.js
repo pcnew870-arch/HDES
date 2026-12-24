@@ -4,6 +4,194 @@
    ضعه في <head> قبل أي CSS أو سكربت آخر
    ============================================================ */
 (function() {
+  const installBannerKey = 'hadeeth_pwa_install_banner_closed';
+  let deferredInstallPrompt = null;
+  let appInstalled = false;
+
+  function ensurePwaTags() {
+    if (!window.AndroidNotifications) {
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = 'manifest.json';
+        document.head.appendChild(manifestLink);
+      }
+      if (!document.querySelector('meta[name="apple-mobile-web-app-capable"]')) {
+        const appleMeta = document.createElement('meta');
+        appleMeta.name = 'apple-mobile-web-app-capable';
+        appleMeta.content = 'yes';
+        document.head.appendChild(appleMeta);
+      }
+      if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = 'icon-192.png';
+        document.head.appendChild(appleIcon);
+      }
+    }
+  }
+
+  ensurePwaTags();
+
+  function displayAppDownloadBanner() {
+    if (window.AndroidNotifications) return;
+    if (appInstalled) return;
+    if (window.matchMedia('(display-mode: standalone)').matches) return;
+    if (document.getElementById('hadeethAppDownloadBanner')) return;
+    try {
+      if (localStorage.getItem(installBannerKey) === '1') return;
+    } catch (error) {
+      console.warn('تعذر قراءة حالة رسالة تنزيل التطبيق:', error);
+    }
+
+    const style = document.createElement('style');
+    style.id = 'hadeethAppDownloadBannerStyle';
+    style.textContent = `
+      .hadeeth-app-download-banner {
+        position: fixed;
+        inset-inline: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 12000;
+        max-width: 520px;
+        margin-inline: auto;
+        padding: 14px 88px 14px 14px;
+        direction: rtl;
+        border: 1px solid rgba(46,125,50,.35);
+        border-radius: 16px;
+        background: #ffffff;
+        color: #1b3a1f;
+        box-shadow: 0 10px 34px rgba(0,0,0,.22);
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        line-height: 1.7;
+      }
+      html[data-theme="dark"] .hadeeth-app-download-banner {
+        background: #242724;
+        color: #edf4ef;
+        border-color: #4c6952;
+      }
+      .hadeeth-app-download-banner strong { display: block; margin-bottom: 3px; }
+      .hadeeth-app-download-banner a {
+        color: #1976d2;
+        font-weight: 700;
+      }
+      .hadeeth-app-download-close {
+        position: absolute;
+        inset-inline-end: 8px;
+        top: 8px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font-size: 20px;
+        width: 34px;
+        height: 34px;
+      }
+      .hadeeth-app-download-link {
+        position: absolute;
+        inset-inline-end: 42px;
+        bottom: 12px;
+        border: 0;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 12px;
+        border-radius: 10px;
+        background: #1976d2;
+        color: #fff !important;
+        text-decoration: none;
+        box-sizing: border-box;
+      }
+      @media (max-width: 480px) {
+        .hadeeth-app-download-banner {
+          padding: 12px 12px 54px;
+        }
+        .hadeeth-app-download-link {
+          inset-inline: 12px;
+          bottom: 10px;
+          width: auto;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    const banner = document.createElement('aside');
+    banner.id = 'hadeethAppDownloadBanner';
+    banner.className = 'hadeeth-app-download-banner';
+    banner.setAttribute('role', 'complementary');
+    banner.setAttribute('aria-label', 'تنزيل تطبيق حديث');
+
+    const message = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = 'ثبّت تطبيق حديث';
+    const text = document.createElement('span');
+    text.textContent = 'أضفه إلى الشاشة الرئيسية وتعلّم متى تريد.';
+    message.append(title, text);
+
+    const installButton = document.createElement('button');
+    installButton.type = 'button';
+    installButton.className = 'hadeeth-app-download-link';
+    installButton.textContent = 'تثبيت';
+
+    installButton.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') {
+          banner.remove();
+          try {
+            localStorage.setItem(installBannerKey, '1');
+          } catch (error) {}
+        }
+        return;
+      }
+
+      const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isiOS) {
+        text.textContent = 'اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية».';
+      } else {
+        text.textContent = 'من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».';
+      }
+    });
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'hadeeth-app-download-close';
+    closeButton.textContent = '×';
+    closeButton.setAttribute('aria-label', 'إغلاق الرسالة');
+    closeButton.addEventListener('click', () => {
+      try {
+        localStorage.setItem(installBannerKey, '1');
+      } catch (error) {
+        console.warn('تعذر حفظ حالة رسالة تنزيل التطبيق:', error);
+      }
+      banner.remove();
+    });
+
+    banner.append(message, installButton, closeButton);
+    document.body.appendChild(banner);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', displayAppDownloadBanner, { once: true });
+  } else {
+    displayAppDownloadBanner();
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    displayAppDownloadBanner();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    appInstalled = true;
+    deferredInstallPrompt = null;
+    const banner = document.getElementById('hadeethAppDownloadBanner');
+    if (banner) banner.remove();
+  });
+
   const lastVisitKey = 'app_last_visit_date';
   const visitStreakKey = 'app_visit_streak';
   const now = new Date();
@@ -57,11 +245,21 @@
   const achievementDefinitions = [
     { id: 'first-hadith', title: 'حفظ أول حديث', complete: progress => progress.lessons >= 1 },
     { id: 'three-hadiths', title: 'حفظ 3 أحاديث', complete: progress => progress.lessons >= 3 },
+    { id: 'five-hadiths', title: 'قارئ مثابر', complete: progress => progress.lessons >= 5 },
     { id: 'all-hadiths', title: 'حفظ جميع الأحاديث', complete: progress => progress.lessons >= 7 },
     { id: 'first-exercise', title: 'حل أول تمرين', complete: progress => progress.exercises >= 1 },
+    { id: 'three-exercises', title: 'متمرن نشيط', complete: progress => progress.exercises >= 3 },
+    { id: 'five-exercises', title: 'خبير التمارين', complete: progress => progress.exercises >= 5 },
+    { id: 'seven-exercises', title: 'سيد التحديات', complete: progress => progress.exercises >= 7 },
     { id: 'ten-stages', title: 'إنجاز 10 مراحل', complete: progress => progress.total >= 10 },
+    { id: 'twenty-stages', title: 'إنجاز 20 مرحلة', complete: progress => progress.total >= 20 },
+    { id: 'thirty-stages', title: 'إنجاز 30 مرحلة', complete: progress => progress.total >= 30 },
     { id: 'three-day-streak', title: 'الدخول 3 أيام متتالية', complete: progress => progress.visitStreak >= 3 },
-    { id: 'seven-day-streak', title: 'الدخول 7 أيام متتالية', complete: progress => progress.visitStreak >= 7 }
+    { id: 'seven-day-streak', title: 'الدخول 7 أيام متتالية', complete: progress => progress.visitStreak >= 7 },
+    { id: 'fourteen-day-streak', title: 'الدخول أسبوعين متتاليين', complete: progress => progress.visitStreak >= 14 },
+    { id: 'thirty-day-streak', title: 'عضو مخلص', complete: progress => progress.visitStreak >= 30 },
+    { id: 'ten-visit-days', title: 'عشرة أيام دخول', complete: progress => progress.visitDays >= 10 },
+    { id: 'thirty-visit-days', title: 'شهر من التعلم', complete: progress => progress.visitDays >= 30 }
   ];
 
   function getAchievementProgress() {
@@ -77,11 +275,21 @@
 
     const lessons = readList('solved_lessons_list');
     const exercises = readList('solved_exercises_list');
+    let visitDays = 0;
+    try {
+      const savedVisitDates = JSON.parse(localStorage.getItem('app_visit_dates') || '[]');
+      visitDays = Array.isArray(savedVisitDates)
+        ? new Set(savedVisitDates.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date))).size
+        : 0;
+    } catch (error) {
+      console.warn('تعذر قراءة عدد أيام الدخول:', error);
+    }
     return {
       lessons: new Set(lessons).size,
       exercises: new Set(exercises).size,
       total: new Set(lessons).size + new Set(exercises).size,
-      visitStreak: Number(localStorage.getItem(visitStreakKey)) || 0
+      visitStreak: Number(localStorage.getItem(visitStreakKey)) || 0,
+      visitDays
     };
   }
 
