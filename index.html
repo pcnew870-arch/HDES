@@ -564,7 +564,7 @@ if (navigator.storage && navigator.storage.persist) {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
+    navigator.serviceWorker.register('./sw.js?v=20261224')
       .then(reg => {
         console.log('✅ Service Worker مسجل:', reg.scope);
         const previousController = navigator.serviceWorker.controller;
@@ -585,12 +585,21 @@ if ('serviceWorker' in navigator) {
             navigator.serviceWorker.controller.postMessage({ type: 'KEEP_ALIVE' });
           }
         }, 30000);
+
+        navigator.serviceWorker.ready.then(readyReg => {
+          readyReg.active?.postMessage({ type: 'START_FULL_PRECACHE' });
+        });
       })
       .catch(err => console.error('❌ فشل تسجيل SW:', err));
   });
 }
 
-window.addEventListener('online',  () => console.log('🌐 متصل'));
+window.addEventListener('online',  () => {
+  console.log('🌐 متصل');
+  navigator.serviceWorker.ready.then(reg => {
+    reg.active?.postMessage({ type: 'START_FULL_PRECACHE' });
+  });
+});
 window.addEventListener('offline', () => console.log('📴 غير متصل'));
 </script>
 

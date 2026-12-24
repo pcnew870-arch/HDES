@@ -812,8 +812,10 @@ html[data-theme="dark"] .setting-card.danger {
 (function() {
   const CONFIG = {
     exitUrl: "index.html",
+    lessonsStagesKey: "lessons_stages_count",
+    lessonsSolvedListKey: "solved_lessons_list",
     exercisesStagesKey: "exercises_stages_count",
-    solvedListKey: "solved_exercises_list"
+    exercisesSolvedListKey: "solved_exercises_list"
   };
 
   const exitBtn        = document.getElementById('exitBtn');
@@ -1170,23 +1172,83 @@ html[data-theme="dark"] .setting-card.danger {
     confirmOverlay.classList.remove('show');
   });
 
-  confirmReset.addEventListener('click', () => {
-    localStorage.removeItem(CONFIG.exercisesStagesKey);
-    localStorage.removeItem(CONFIG.solvedListKey);
+  function clearLessonProgress() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("LessonsDB");
+      request.onerror = () => reject(request.error || new Error("تعذر فتح قاعدة تقدم الدروس"));
+      request.onsuccess = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("progress")) {
+          db.close();
+          resolve();
+          return;
+        }
 
-    Object.keys(localStorage).forEach(key => {
-      if (key.startsWith('solved_') || key.startsWith('exercises_')) {
-        localStorage.removeItem(key);
-      }
+        let transaction;
+        try {
+          transaction = db.transaction("progress", "readwrite");
+          transaction.objectStore("progress").clear();
+        } catch (error) {
+          db.close();
+          reject(error);
+          return;
+        }
+        transaction.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        transaction.onerror = () => {
+          db.close();
+          reject(transaction.error || new Error("تعذر مسح تقدم الدروس"));
+        };
+        transaction.onabort = () => {
+          db.close();
+          reject(transaction.error || new Error("تم إلغاء مسح تقدم الدروس"));
+        };
+      };
     });
+  }
 
-    confirmOverlay.classList.remove('show');
-    resultMsg.textContent = "✅ تم إعادة اللعبة بنجاح!";
+  confirmReset.addEventListener('click', async () => {
+    confirmReset.disabled = true;
+    resultMsg.textContent = "";
     resultMsg.classList.remove('error');
 
-    setTimeout(() => {
-      window.location.href = CONFIG.exitUrl;
-    }, 1500);
+    try {
+      await clearLessonProgress();
+
+      [
+        CONFIG.lessonsStagesKey,
+        CONFIG.lessonsSolvedListKey,
+        CONFIG.exercisesStagesKey,
+        CONFIG.exercisesSolvedListKey,
+        "app_visit_streak",
+        "app_visit_dates",
+        "app_visit_tracking_started",
+        "app_last_visit_date",
+        "app_notified_achievements",
+        "app_pending_achievement_toast"
+      ].forEach(key => localStorage.removeItem(key));
+
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('solved_') || key.startsWith('exercises_') || key.startsWith('current_page_')) {
+          localStorage.removeItem(key);
+        }
+      });
+
+      confirmOverlay.classList.remove('show');
+      resultMsg.textContent = "✅ تم إعادة اللعبة بنجاح!";
+
+      setTimeout(() => {
+        window.location.href = CONFIG.exitUrl;
+      }, 1500);
+    } catch (error) {
+      console.error("تعذر مسح تقدم اللعبة:", error);
+      resultMsg.textContent = "❌ تعذر مسح التقدم. أعد المحاولة.";
+      resultMsg.classList.add('error');
+    } finally {
+      confirmReset.disabled = false;
+    }
   });
 
   /* ---------- زر الخروج ---------- */

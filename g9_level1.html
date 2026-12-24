@@ -31,6 +31,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -79,8 +86,28 @@ const CONFIG = {
 
   lessonsStagesKey: "lessons_stages_count",
   solvedListKey:    "solved_lessons_list",
+// عَنْ عُثْمَانَ بْنِ عَفَّانَ رَضِيَ اللَّهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللَّهِ ﷺ يَقُولُ:
+// «مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ، وَمَنْ صَلَّى الصُّبْحَ فِي جَمَاعَةٍ فَكَأَنَّمَا صَلَّى اللَّيْلَ كُلَّهُ» (رَوَاهُ مُسْلِمٌ).
 
-  slides: [ { id: 1, image: "", text: "", audio: "", footer: "" } ]
+  slides: [
+     { id: 1, image: "photo/ppp.jpg", text: "قال رسول الله ﷺ«مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ ", audio: "", footer: "" },
+     { id: 2, image: "photo/photo_2026-12-24_21-27-14.jpg", text: "فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ،", audio: "", footer: "" },
+     { id: 3, image: "photo/photo_2026-12-24_21-27-11.jpg", text: "وَمَنْ صَلَّى الصُّبْحَ فِي جَمَاعَةٍ", audio: "", footer: "" },
+     { id: 4, image: "photo/photo_2026-12-24_21-27-17.jpg", text: "فَكَأَنَّمَا صَلَّى اللَّيْلَ كُلَّهُ", audio: "", footer: "" },
+     {
+       id: 5,
+       image: "",
+       text: "فَكَأَنَّمَا صَلَّى اللَّيْلَ كُلَّهُ",
+       audio: "",
+       footer: "",
+       hadithInfo: {
+         narrator: "عثمان بن عفان رضي الله عنه",
+         source: "مسلم ",
+        //  explanation: "يبين الحديث فضل صلاة العشاء وصلاة الصبح جماعة، وأنهما تعادل قيام الليل والصلاة في ثلثيه أو كلياته عند اجتماع المشقة."
+       }
+     },
+
+   ]
 };
 </script>
 

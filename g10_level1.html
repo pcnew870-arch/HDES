@@ -31,6 +31,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -79,8 +86,25 @@ const CONFIG = {
 
   lessonsStagesKey: "lessons_stages_count",
   solvedListKey:    "solved_lessons_list",
+// (رواية أبي هريرة في صحيح مسلم، 
+  slides: [ 
+    { id: 1, image: "", text: "قال رسول الله ﷺ«صَلَاةُ الجَمَاعَةِ أَفْضَلُ مِنْ صَلَاةِ أَحَدِكُمْ وَحْدَهُ", audio: "", footer: "" },
+    { id: 2, image: "", text: "بِخَمْسَةٍ وَعِشْرِينَ جُزْءًا»", audio: "", footer: "" },
+    { id: 3, image: "", text: "", audio: "", footer: "" },
+    {
+      id: 4,
+      image: "",
+      text: "",
+      audio: "",
+      footer: "",
+      hadithInfo: {
+        narrator: "أبو هريرة رضي الله عنه",
+        source: "صحيح مسلم",
+        explanation: ""
+      }
+    }
 
-  slides: [ { id: 1, image: "", text: "", audio: "", footer: "" } ]
+   ]
 };
 </script>
 

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -18,145 +19,102 @@
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
   :root {
-    --green-deep:   #0f3d1e;
-    --green-dark:   #1b5e20;
-    --green-mid:    #2e7d32;
-    --green-main:   #43a047;
-    --green-light:  #66bb6a;
-    --green-lime:   #8bc34a;
-    --green-soft:   #a5d6a7;
-    --green-pale:   #c8e6c9;
+    --green-main:  #43a047;
+    --green-mid:   #2e7d32;
+    --green-light: #66bb6a;
+    --green-lime:  #8bc34a;
+
+    --bg-page:      #f4f6f4;
+    --text-main:    #1f2d22;
+    --text-soft:    #4a5a4e;
+    --text-faint:   rgba(74, 90, 78, 0.6);
+    --glass-bg:     rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(67, 160, 71, 0.35);
+    --glass-input:  rgba(255, 255, 255, 0.7);
+    --glass-input-focus: rgba(255, 255, 255, 0.95);
+    --glass-shadow: rgba(0, 0, 0, 0.08);
+    --inset-light:  rgba(255, 255, 255, 0.6);
+    --ripple-light: rgba(255, 255, 255, 0.55);
+    --ripple-green: rgba(67, 160, 71, 0.35);
+    --danger:       #d32f2f;
+    --danger-soft:  rgba(211, 47, 47, 0.35);
   }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --green-main:  #66bb6a;
+      --green-mid:   #a5d6a7;
+      --green-light: #81c784;
+      --green-lime:  #aed581;
+
+      --bg-page:      #121612;
+      --text-main:    #e8f5e9;
+      --text-soft:    #b8c9bb;
+      --text-faint:   rgba(184, 201, 187, 0.55);
+      --glass-bg:     rgba(30, 42, 32, 0.55);
+      --glass-border: rgba(102, 187, 106, 0.35);
+      --glass-input:  rgba(255, 255, 255, 0.06);
+      --glass-input-focus: rgba(102, 187, 106, 0.14);
+      --glass-shadow: rgba(0, 0, 0, 0.45);
+      --inset-light:  rgba(255, 255, 255, 0.08);
+      --ripple-light: rgba(255, 255, 255, 0.25);
+      --ripple-green: rgba(102, 187, 106, 0.45);
+      --danger:       #ff8a80;
+      --danger-soft:  rgba(255, 138, 128, 0.4);
+    }
+  }
+
+  html[data-theme="dark"] {
+    --green-main: #66bb6a;
+    --green-mid: #a5d6a7;
+    --green-light: #81c784;
+    --green-lime: #aed581;
+    --bg-page: #121612;
+    --text-main: #e8f5e9;
+    --text-soft: #b8c9bb;
+    --text-faint: rgba(184, 201, 187, 0.55);
+    --glass-bg: rgba(30, 42, 32, 0.55);
+    --glass-border: rgba(102, 187, 106, 0.35);
+    --glass-input: rgba(255, 255, 255, 0.06);
+    --glass-input-focus: rgba(102, 187, 106, 0.14);
+    --glass-shadow: rgba(0, 0, 0, 0.45);
+  }
+
+  html, body { min-height: 100%; }
 
   body {
     min-height: 100vh;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #0f3d1e 0%, #1b5e20 35%, #43a047 65%, #0f3d1e 100%);
-    background-size: 300% 300%;
-    animation: bgShift 18s ease infinite;
+    background: var(--bg-page);
     padding: 20px;
     position: relative;
     overflow-x: hidden;
+    color: var(--text-main);
+    transition: background 0.3s, color 0.3s;
   }
 
-  @keyframes bgShift {
-    0%, 100% { background-position: 0% 50%; }
-    50%      { background-position: 100% 50%; }
-  }
-
-  .clouds-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .cloud {
-    position: absolute;
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: 100px;
-    filter: blur(8px);
-    will-change: transform;
-    animation: cloudDrift linear infinite;
-  }
-
-  .cloud::before,
-  .cloud::after {
-    content: "";
-    position: absolute;
-    background: inherit;
-    border-radius: 50%;
-  }
-  .cloud::before { width: 55%; height: 140%; top: -60%; left: 15%; }
-  .cloud::after  { width: 45%; height: 120%; top: -40%; right: 15%; }
-
-  @keyframes cloudDrift {
-    0%   { transform: translateX(110vw) translateY(0) scale(1); }
-    100% { transform: translateX(-30vw) translateY(-10px) scale(1.05); }
-  }
-
-  .card-effects {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .glow-orb {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 520px; height: 520px;
-    margin: -260px 0 0 -260px;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-      rgba(102, 187, 106, 0.42) 0%,
-      rgba(139, 195, 74, 0.15) 40%,
-      transparent 70%);
-    filter: blur(60px);
-    animation: orbFloat 14s ease-in-out infinite,
-               orbPulse 7s ease-in-out infinite;
-  }
-  .glow-orb.orb-2 {
-    width: 360px; height: 360px;
-    margin: -180px 0 0 -180px;
-    background: radial-gradient(circle,
-      rgba(139, 195, 74, 0.32) 0%,
-      rgba(67, 160, 71, 0.1) 45%,
-      transparent 70%);
-    animation: orbFloat2 17s ease-in-out infinite,
-               orbPulse 9s ease-in-out infinite reverse;
-  }
-  @keyframes orbFloat {
-    0%, 100% { transform: translate(-40px, -30px) scale(1); }
-    50%      { transform: translate(50px, 40px) scale(1.12); }
-  }
-  @keyframes orbFloat2 {
-    0%, 100% { transform: translate(50px, 30px) scale(1); }
-    50%      { transform: translate(-60px, -40px) scale(1.18); }
-  }
-  @keyframes orbPulse {
-    0%, 100% { opacity: 0.6; }
-    50%      { opacity: 1; }
-  }
-
+  /* ===== البطاقة: زجاج أخضر في الحواف ===== */
   .card {
     position: relative;
     z-index: 1;
-    background: rgba(15, 45, 22, 0.78);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(102, 187, 106, 0.35);
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid var(--glass-border);
     border-radius: 20px;
     padding: 32px 24px 28px;
     width: 100%; max-width: 440px;
     box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.5),
-      0 0 40px rgba(102, 187, 106, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    animation: fadeIn 0.5s ease,
-               cardGlow 5s ease-in-out infinite;
+      0 10px 30px var(--glass-shadow),
+      0 0 0 1px rgba(67, 160, 71, 0.08),
+      0 0 24px rgba(67, 160, 71, 0.18),
+      inset 0 1px 0 var(--inset-light);
+    animation: fadeIn 0.4s ease;
     overflow: hidden;
   }
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(14px); }
+    from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes cardGlow {
-    0%, 100% {
-      box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.5),
-        0 0 40px rgba(102, 187, 106, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-    50% {
-      box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.6),
-        0 0 80px rgba(102, 187, 106, 0.4),
-        0 0 120px rgba(139, 195, 74, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    }
   }
 
   .steps-indicator {
@@ -165,20 +123,17 @@
   }
   .steps-indicator .dot {
     width: 8px; height: 8px; border-radius: 50%;
-    background: rgba(200, 230, 201, 0.25); transition: 0.3s;
+    background: rgba(67, 160, 71, 0.2); transition: 0.3s;
   }
   .steps-indicator .dot.active {
-    background: linear-gradient(135deg, #66bb6a, #8bc34a);
+    background: linear-gradient(135deg, var(--green-light), var(--green-lime));
     width: 26px; border-radius: 4px;
-    box-shadow: 0 0 12px rgba(102, 187, 106, 0.7);
+    box-shadow: 0 0 10px rgba(102, 187, 106, 0.6);
   }
 
   h1 {
     font-size: 22px;
-    background: linear-gradient(135deg, #66bb6a, #8bc34a, #c8e6c9);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--green-mid);
     text-align: center;
     margin-bottom: 22px;
     font-weight: 800;
@@ -186,63 +141,331 @@
 
   label {
     display: block; font-size: 13px; font-weight: 700;
-    color: rgba(200, 230, 201, 0.9); margin-bottom: 6px;
+    color: var(--text-soft); margin-bottom: 6px;
   }
 
-  input {
+  input[type="text"] {
     width: 100%; padding: 12px 14px; margin-bottom: 14px;
-    border: 1.5px solid rgba(102, 187, 106, 0.3);
+    border: 1.5px solid rgba(67, 160, 71, 0.3);
     border-radius: 10px;
     font-size: 15px; outline: none; transition: 0.25s;
-    background: rgba(255, 255, 255, 0.05);
-    color: #e8ffe8;
+    background: var(--glass-input);
+    color: var(--text-main);
   }
-  input::placeholder { color: rgba(200, 230, 201, 0.4); }
+  input::placeholder { color: var(--text-faint); }
   input:focus {
-    border-color: rgba(102, 187, 106, 0.8);
-    background: rgba(102, 187, 106, 0.1);
-    box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.2);
+    border-color: rgba(67, 160, 71, 0.8);
+    background: var(--glass-input-focus);
+    box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.15);
   }
 
   .error {
-    color: #ff8080; font-size: 12px; font-weight: 600;
+    color: var(--danger); font-size: 12px; font-weight: 600;
     margin-top: -8px; margin-bottom: 12px; min-height: 16px;
   }
 
-  button.primary {
-    width: 100%; padding: 14px; border: none; border-radius: 12px;
-    background: linear-gradient(135deg, #43a047, #8bc34a);
-    color: #fff; font-size: 15px; font-weight: 800;
-    cursor: pointer; transition: 0.3s;
-    box-shadow: 0 8px 24px rgba(67, 160, 71, 0.45);
+  /* ===== أزرار + موضع波纹 ===== */
+  button {
     position: relative;
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
   }
-  button.primary::after {
-    content: "";
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg,
-      transparent, rgba(255,255,255,0.35), transparent);
-    transition: 0.6s;
+  button.primary {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--green-main), var(--green-lime));
+    color: #fff; font-size: 15px; font-weight: 800;
+    cursor: pointer; transition: 0.3s;
+    box-shadow: 0 8px 22px rgba(67, 160, 71, 0.35);
   }
-  button.primary:hover::after { left: 100%; }
   button.primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(67, 160, 71, 0.6);
+    box-shadow: 0 12px 28px rgba(67, 160, 71, 0.45);
   }
 
+  button.secondary {
+    width: 100%; padding: 12px; border-radius: 12px;
+    background: var(--glass-input);
+    border: 1.5px solid rgba(67, 160, 71, 0.35);
+    color: var(--green-mid); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: 0.25s;
+  }
+  button.secondary:hover {
+    background: rgba(102, 187, 106, 0.12);
+    border-color: rgba(67, 160, 71, 0.7);
+  }
+
+  .btn-row {
+    display: flex; gap: 10px;
+    margin-top: 4px;
+  }
+  .btn-row button { flex: 1; }
+
+  /* ===== تأثير الدائرة المنطلقة من موضع الضغط ===== */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    pointer-events: none;
+    background: var(--ripple-light);
+    animation: rippleAnim 0.6s ease-out forwards;
+    will-change: transform, opacity;
+  }
+  button.secondary .ripple,
+  .age-circle .ripple {
+    background: var(--ripple-green);
+  }
+  @keyframes rippleAnim {
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  /* ===== المرحلة 2: دائرة عمر فارغة صغيرة ===== */
+  .age-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 4px 0 2px;
+  }
+
+  .age-circle {
+    position: relative;
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(67, 160, 71, 0.55);
+    background: var(--glass-input);
+    box-shadow:
+      0 0 0 5px rgba(67, 160, 71, 0.08),
+      0 0 18px rgba(67, 160, 71, 0.22),
+      inset 0 1px 0 var(--inset-light);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+    user-select: none;
+  }
+  .age-circle:hover {
+    border-color: rgba(67, 160, 71, 0.85);
+    box-shadow:
+      0 0 0 7px rgba(67, 160, 71, 0.1),
+      0 0 26px rgba(67, 160, 71, 0.32),
+      inset 0 1px 0 var(--inset-light);
+    transform: translateY(-1px);
+  }
+  .age-circle:active { transform: scale(0.97); }
+
+  .age-value {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--green-mid);
+    line-height: 1;
+  }
+  .age-input {
+    width: 74px;
+    height: 74px;
+    border: none;
+    outline: none;
+    background: transparent;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--green-mid);
+    font-family: inherit;
+    -moz-appearance: textfield;
+  }
+  .age-input::-webkit-outer-spin-button,
+  .age-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .age-input::placeholder { color: rgba(67, 160, 71, 0.25); }
+
+  .age-hint {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: center;
+  }
+
+  /* ===== المرحلة 3: الصورة ===== */
+  .avatar-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .avatar-preview {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(67, 160, 71, 0.55);
+    background: var(--glass-input);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(67, 160, 71, 0.25);
+    position: relative;
+  }
+  .avatar-preview img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .avatar-preview img.show { display: block; }
+  .avatar-placeholder {
+    font-size: 38px;
+    color: rgba(67, 160, 71, 0.55);
+    user-select: none;
+  }
+  .avatar-preview img.show + .avatar-placeholder { display: none; }
+
+  .avatar-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .avatar-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+  .avatar-actions .pick-btn {
+    background: linear-gradient(135deg, var(--green-main), var(--green-lime));
+    border: none;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(67, 160, 71, 0.3);
+  }
+  .avatar-actions .pick-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(67, 160, 71, 0.42);
+  }
+  .avatar-actions .clear-btn {
+    background: var(--glass-input);
+    border: 1.5px solid var(--danger-soft);
+    color: var(--danger);
+  }
+  .avatar-actions .clear-btn:hover {
+    background: rgba(211, 47, 47, 0.08);
+  }
+
+  .theme-register-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: -10px 0 18px;
+  }
+  .theme-register-row label {
+    margin: 0;
+  }
+  .theme-register-select {
+    max-width: 180px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--glass-border);
+    border-radius: 9px;
+    background: var(--glass-input);
+    color: var(--text-main);
+    font-size: 13px;
+  }
+
+  .avatar-picker-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.55);
+  }
+  .avatar-picker-modal[hidden] { display: none; }
+  .avatar-picker-box {
+    width: min(520px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 18px;
+    border: 1.5px solid var(--glass-border);
+    border-radius: 16px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+  }
+  .avatar-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .avatar-picker-header h2 {
+    color: var(--green-mid);
+    font-size: 18px;
+  }
+  .avatar-picker-close {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-input);
+    color: var(--text-main);
+    cursor: pointer;
+  }
+  .avatar-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .avatar-modal-actions button {
+    min-height: 46px;
+    border-radius: 10px;
+    border: none;
+    background: var(--green-main);
+    color: #fff;
+    font-weight: 700;
+  }
+  .preset-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .preset-avatar {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    background: var(--glass-input);
+    cursor: pointer;
+  }
+  .preset-avatar.selected,
+  .preset-avatar:hover { border-color: var(--green-main); }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-faint);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .hidden { display: none !important; }
+
   @media (max-width: 480px) {
-    .glow-orb { width: 360px; height: 360px; margin: -180px 0 0 -180px; filter: blur(50px); }
-    .glow-orb.orb-2 { width: 260px; height: 260px; margin: -130px 0 0 -130px; }
     .card { padding: 28px 20px 24px; }
+    .age-circle { width: 84px; height: 84px; }
+    .age-input  { width: 64px; height: 64px; font-size: 26px; }
+    .age-value  { font-size: 26px; }
+    .preset-avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .avatar-modal-actions { grid-template-columns: 1fr 1fr; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .glow-orb, .card, .cloud {
-      animation: none !important;
-    }
+    .card, .ripple { animation: none !important; }
   }
 </style>
 </head>
@@ -250,65 +473,100 @@
 
 <audio id="clickSound" src="sound/buttem.mp3" preload="auto"></audio>
 
-<div class="clouds-layer" id="cloudsLayer" aria-hidden="true"></div>
-
-<div class="card-effects" aria-hidden="true">
-  <div class="glow-orb"></div>
-  <div class="glow-orb orb-2"></div>
-</div>
-
 <div class="card">
+
+  <div class="theme-register-row">
+    <label for="registerThemeSelect">المظهر</label>
+    <select class="theme-register-select" id="registerThemeSelect">
+      <option value="system">حسب الجهاز</option>
+      <option value="light">فاتح</option>
+      <option value="dark">داكن</option>
+    </select>
+  </div>
 
   <div class="steps-indicator">
     <div class="dot active" id="dot1"></div>
     <div class="dot" id="dot2"></div>
+    <div class="dot" id="dot3"></div>
   </div>
 
-  <!-- خطوة التسجيل -->
+  <!-- ===== المرحلة 1: الاسم ===== -->
   <div id="step1">
     <h1>👋 مرحباً بك في|حديث|</h1>
 
     <label for="username">اسم المستخدم</label>
     <input type="text" id="username" placeholder="اكتب اسمك" maxlength="20">
 
-    <label for="age">العمر</label>
-    <input type="number" id="age" placeholder="مثال: 12" min="5" max="99">
+    <div class="error" id="error1"></div>
 
-    <div class="error" id="errorMsg"></div>
+    <button class="primary" id="toStep2">الانتقال إلى العمر ←</button>
+  </div>
 
-    <button class="primary" id="nextBtn">الانتقال إلى الأسئلة ←</button>
+  <!-- ===== المرحلة 2: العمر (دائرة فارغة صغيرة) ===== -->
+  <div id="step2" class="hidden">
+    <h1>كم عمرك؟</h1>
+
+    <div class="age-wrap">
+      <div class="age-circle" id="ageCircle" role="button" tabindex="0" aria-label="اضغط لكتابة العمر">
+        <span class="age-value hidden" id="ageValue"></span>
+        <input class="age-input hidden" id="ageInput" type="number" min="5" max="99" inputmode="numeric" placeholder="؟">
+      </div>
+      <div class="age-hint" id="ageHint">اضغط على الدائرة لكتابة عمرك</div>
+    </div>
+
+    <div class="error" id="error2"></div>
+
+    <div class="btn-row">
+      <button class="secondary" id="backToStep1">→ رجوع</button>
+      <button class="primary" id="toStep3">التالي ←</button>
+    </div>
+  </div>
+
+  <!-- ===== المرحلة 3: الصورة ===== -->
+  <div id="step3" class="hidden">
+    <h1>🖼️ صورة البروفايل</h1>
+
+    <div class="avatar-box">
+      <div class="avatar-preview">
+        <img id="avatarImg" alt="صورة البروفايل">
+        <span class="avatar-placeholder">👤</span>
+      </div>
+
+      <div class="avatar-actions">
+        <button type="button" class="pick-btn" id="pickAvatarBtn">📷 اختيار صورة</button>
+        <button type="button" class="clear-btn" id="clearAvatarBtn">🗑️ إزالة</button>
+      </div>
+
+      <input type="file" id="avatarInput" accept="image/*" class="hidden">
+    </div>
+
+    <div class="error" id="error3"></div>
+
+    <div class="hint">يمكنك تخطي هذه الخطوة، وستظهر صورة افتراضية.</div>
+
+    <div class="btn-row" style="margin-top: 14px;">
+      <button class="secondary" id="backToStep2">→ رجوع</button>
+      <button class="primary" id="finishBtn">إنهاء ✓</button>
+    </div>
   </div>
 
 </div>
 
+<div class="avatar-picker-modal" id="avatarPickerModal" hidden>
+  <div class="avatar-picker-box" role="dialog" aria-modal="true" aria-labelledby="avatarPickerTitle">
+    <div class="avatar-picker-header">
+      <h2 id="avatarPickerTitle">اختر صورة البروفايل</h2>
+      <button class="avatar-picker-close" id="avatarPickerClose" type="button" aria-label="إغلاق">×</button>
+    </div>
+    <div class="avatar-modal-actions">
+      <button type="button" id="registerGalleryBtn">📷 من المعرض</button>
+      <button type="button" id="registerPresetsBtn">🖼️ صور جاهزة</button>
+    </div>
+    <div class="preset-avatar-grid" id="registerPresetGrid" hidden></div>
+  </div>
+</div>
+
 <script>
-/* ☁️ توليد الغيوم */
-function createClouds() {
-  const layer = document.getElementById('cloudsLayer');
-  if (!layer) return;
-
-  for (let i = 0; i < 8; i++) {
-    const cloud = document.createElement('div');
-    cloud.className = 'cloud';
-
-    const width = 120 + Math.random() * 180;
-    const height = width * (0.35 + Math.random() * 0.15);
-    const topPos = Math.random() * 90;
-    const duration = 40 + Math.random() * 50;
-    const opacity = 0.12 + Math.random() * 0.18;
-
-    cloud.style.width = width + 'px';
-    cloud.style.height = height + 'px';
-    cloud.style.top = topPos + '%';
-    cloud.style.background = `rgba(255, 255, 255, ${opacity})`;
-    cloud.style.filter = `blur(${6 + Math.random() * 6}px)`;
-    cloud.style.animationDuration = duration + 's';
-    cloud.style.animationDelay = -(Math.random() * duration) + 's';
-
-    layer.appendChild(cloud);
-  }
-}
-
 /* 🔊 صوت الأزرار */
 (function () {
   function initButtonSound() {
@@ -336,14 +594,55 @@ function createClouds() {
   }
 })();
 
+/* 💧 تأثير الدائرة المنطلقة من موضع الضغط */
+(function () {
+  function createRipple(host, x, y) {
+    const rect = host.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (x - rect.left - size / 2) + 'px';
+    ripple.style.top  = (y - rect.top  - size / 2) + 'px';
+    host.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+    setTimeout(() => ripple.remove(), 800);
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    const btn = e.target.closest('button');
+    if (btn && !btn.disabled) {
+      createRipple(btn, e.clientX, e.clientY);
+      return;
+    }
+    const circle = e.target.closest('.age-circle');
+    if (circle) {
+      createRipple(circle, e.clientX, e.clientY);
+    }
+  }, true);
+})();
+
 /* 🚀 تسجيل Service Worker */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js", { scope: "./" })
+    navigator.serviceWorker.register("sw.js?v=20261224", { scope: "./" })
       .then(() => console.log("✅ SW مسجل — تطبيق حديث"))
       .catch(err => console.warn("⚠️ SW:", err));
   });
 }
+
+/* ===== ربط المظهر المشترك ===== */
+const registerThemeSelect = document.getElementById('registerThemeSelect');
+const savedThemeMode = localStorage.getItem('app_theme_mode') || 'system';
+registerThemeSelect.value = ['system', 'light', 'dark'].includes(savedThemeMode)
+  ? savedThemeMode
+  : 'system';
+registerThemeSelect.addEventListener('change', () => {
+  localStorage.setItem('app_theme_mode', registerThemeSelect.value);
+  if (typeof window.applyAppThemeMode === 'function') {
+    window.applyAppThemeMode(registerThemeSelect.value);
+  }
+});
 
 /* 🚀 الانتقال إلى صفحة الأسئلة */
 function openQuestionsPage() {
@@ -355,42 +654,380 @@ if (localStorage.getItem("player_name") && localStorage.getItem("player_age")) {
   openQuestionsPage();
 }
 
-/* 📝 التحقق من بيانات التسجيل ثم الانتقال للأسئلة */
-document.getElementById("nextBtn").onclick = () => {
-  const username = document.getElementById("username").value.trim();
-  const age      = document.getElementById("age").value.trim();
-  const errorEl  = document.getElementById("errorMsg");
+/* ================= إدارة المراحل ================= */
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const step3 = document.getElementById('step3');
+const dot1  = document.getElementById('dot1');
+const dot2  = document.getElementById('dot2');
+const dot3  = document.getElementById('dot3');
 
-  errorEl.textContent = "";
+function showStep(n) {
+  step1.classList.toggle('hidden', n !== 1);
+  step2.classList.toggle('hidden', n !== 2);
+  step3.classList.toggle('hidden', n !== 3);
+
+  dot1.classList.toggle('active', n === 1);
+  dot2.classList.toggle('active', n === 2);
+  dot3.classList.toggle('active', n === 3);
+
+  document.getElementById('error1').textContent = '';
+  document.getElementById('error2').textContent = '';
+  document.getElementById('error3').textContent = '';
+
+  if (n === 2) syncAgeDisplay();
+}
+
+/* ===== المرحلة 1: الاسم ===== */
+document.getElementById('toStep2').onclick = () => {
+  const username = document.getElementById('username').value.trim();
+  const errorEl  = document.getElementById('error1');
+
+  errorEl.textContent = '';
 
   if (!username) {
-    errorEl.textContent = "❌ اكتب اسم المستخدم";
+    errorEl.textContent = '❌ اكتب اسم المستخدم';
     return;
   }
   if (username.length < 2) {
-    errorEl.textContent = "❌ الاسم قصير جداً (حرفان على الأقل)";
-    return;
-  }
-  if (!age || isNaN(age) || age < 5 || age > 99) {
-    errorEl.textContent = "❌ العمر غير صحيح (بين 5 و 99)";
+    errorEl.textContent = '❌ الاسم قصير جداً (حرفان على الأقل)';
     return;
   }
 
-  localStorage.setItem("player_name", username);
-  localStorage.setItem("player_age", age);
+  localStorage.setItem('player_name', username);
+  showStep(2);
+};
 
+/* ===== المرحلة 2: دائرة العمر ===== */
+const ageCircle = document.getElementById('ageCircle');
+const ageValue  = document.getElementById('ageValue');
+const ageInput  = document.getElementById('ageInput');
+const ageHint   = document.getElementById('ageHint');
+
+let ageEditing = false;
+
+function getAgeValue() {
+  return (ageInput.value || '').trim();
+}
+
+function syncAgeDisplay() {
+  const saved = localStorage.getItem('player_age') || '';
+  ageInput.value = saved;
+
+  if (ageEditing) {
+    ageValue.classList.add('hidden');
+    ageInput.classList.remove('hidden');
+    return;
+  }
+
+  if (saved) {
+    ageInput.classList.add('hidden');
+    ageValue.textContent = saved;
+    ageValue.classList.remove('hidden');
+  } else {
+    ageValue.classList.add('hidden');
+    ageInput.classList.add('hidden');
+  }
+}
+
+function startAgeEdit() {
+  ageEditing = true;
+  ageValue.classList.add('hidden');
+  ageInput.classList.remove('hidden');
+  ageInput.focus();
+  ageInput.select();
+}
+
+function stopAgeEdit() {
+  ageEditing = false;
+  const v = getAgeValue();
+  if (v && !isNaN(v) && +v >= 5 && +v <= 99) {
+    localStorage.setItem('player_age', String(+v));
+  }
+  syncAgeDisplay();
+}
+
+ageCircle.addEventListener('click', (e) => {
+  if (e.target === ageInput) return;
+  if (!ageEditing) startAgeEdit();
+});
+
+ageCircle.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    if (!ageEditing) startAgeEdit();
+  }
+});
+
+ageInput.addEventListener('blur', stopAgeEdit);
+
+ageInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === 'Escape') {
+    e.preventDefault();
+    ageInput.blur();
+  }
+});
+
+ageInput.addEventListener('input', () => {
+  if (ageInput.value.length > 3) {
+    ageInput.value = ageInput.value.slice(0, 3);
+  }
+});
+
+document.getElementById('backToStep1').onclick = () => {
+  if (ageEditing) stopAgeEdit();
+  showStep(1);
+};
+
+document.getElementById('toStep3').onclick = () => {
+  if (ageEditing) stopAgeEdit();
+
+  const age     = (localStorage.getItem('player_age') || '').trim();
+  const errorEl = document.getElementById('error2');
+
+  errorEl.textContent = '';
+
+  if (!age || isNaN(age) || +age < 5 || +age > 99) {
+    errorEl.textContent = '❌ العمر غير صحيح (بين 5 و 99)';
+    startAgeEdit();
+    return;
+  }
+
+  localStorage.setItem('player_age', String(+age));
+  showStep(3);
+};
+
+/* ===== المرحلة 3: الصورة ===== */
+const avatarInput   = document.getElementById('avatarInput');
+const avatarImg     = document.getElementById('avatarImg');
+const pickAvatarBtn = document.getElementById('pickAvatarBtn');
+const clearAvatarBtn= document.getElementById('clearAvatarBtn');
+const error3        = document.getElementById('error3');
+const avatarPickerModal = document.getElementById('avatarPickerModal');
+const avatarPickerClose = document.getElementById('avatarPickerClose');
+const registerGalleryBtn = document.getElementById('registerGalleryBtn');
+const registerPresetsBtn = document.getElementById('registerPresetsBtn');
+const registerPresetGrid = document.getElementById('registerPresetGrid');
+
+const AvatarDB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('ProfileDB', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('avatars')) {
+          db.createObjectStore('avatars', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async get() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const req = db.transaction('avatars', 'readonly').objectStore('avatars').get('player');
+      req.onsuccess = () => resolve(req.result ? req.result.image : null);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async put(image) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('avatars', 'readwrite');
+      tx.objectStore('avatars').put({ id: 'player', image });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+  async remove() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('avatars', 'readwrite');
+      tx.objectStore('avatars').delete('player');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+};
+
+const PRESET_AVATARS = [
+  'لقطة الشاشة 2026-12-21 013914.png',
+  'لقطة الشاشة 2026-12-21 013928.png',
+  'لقطة الشاشة 2026-12-21 013941.png',
+  'لقطة الشاشة 2026-12-21 014002.png',
+  'لقطة الشاشة 2026-12-21 014015.png',
+  'لقطة الشاشة 2026-12-21 014040.png',
+  'لقطة الشاشة 2026-12-21 014052.png',
+  'لقطة الشاشة 2026-12-21 014105.png'
+];
+
+function renderPresetAvatars() {
+  registerPresetGrid.replaceChildren();
+  PRESET_AVATARS.forEach((fileName, index) => {
+    const source = `photo/p.ph/${fileName}`;
+    const img = document.createElement('img');
+    img.className = 'preset-avatar';
+    img.src = source;
+    img.alt = `صورة جاهزة ${index + 1}`;
+    img.dataset.avatar = source;
+    registerPresetGrid.appendChild(img);
+  });
+}
+
+let avatarData = localStorage.getItem('player_avatar') || '';
+const presetAvatar = localStorage.getItem('profile_preset_avatar');
+if (presetAvatar) avatarData = presetAvatar;
+
+function renderAvatar() {
+  if (avatarData) {
+    avatarImg.src = avatarData;
+    avatarImg.classList.add('show');
+  } else {
+    avatarImg.src = '';
+    avatarImg.classList.remove('show');
+  }
+}
+
+renderAvatar();
+
+async function loadSharedAvatar() {
+  try {
+    const saved = await AvatarDB.get();
+    if (saved) {
+      avatarData = saved;
+      renderAvatar();
+    }
+  } catch (err) {
+    console.warn('تعذر تحميل صورة البروفايل:', err);
+  }
+}
+loadSharedAvatar();
+renderPresetAvatars();
+
+pickAvatarBtn.onclick = () => {
+  avatarPickerModal.hidden = false;
+};
+avatarPickerClose.onclick = () => {
+  avatarPickerModal.hidden = true;
+};
+avatarPickerModal.onclick = (event) => {
+  if (event.target === avatarPickerModal) avatarPickerModal.hidden = true;
+};
+registerGalleryBtn.onclick = () => avatarInput.click();
+registerPresetsBtn.onclick = () => {
+  renderPresetAvatars();
+  registerPresetGrid.hidden = false;
+  const selectedAvatar = localStorage.getItem('profile_preset_avatar');
+  registerPresetGrid.querySelectorAll('.preset-avatar').forEach(img => {
+    img.classList.toggle('selected', img.dataset.avatar === selectedAvatar);
+  });
+};
+
+registerPresetGrid.onclick = async (event) => {
+  const preset = event.target.closest('.preset-avatar');
+  if (!preset) return;
+  avatarData = preset.dataset.avatar;
+  localStorage.setItem('profile_preset_avatar', avatarData);
+  localStorage.removeItem('player_avatar');
+  try { await AvatarDB.put(avatarData); } catch (err) {
+    console.warn('تعذر حفظ الصورة الجاهزة:', err);
+  }
+  registerPresetGrid.querySelectorAll('.preset-avatar').forEach(img => img.classList.remove('selected'));
+  preset.classList.add('selected');
+  renderAvatar();
+  avatarPickerModal.hidden = true;
+};
+
+/* ضغط الصورة إلى مربع 256×256 Base64 */
+function compressImage(file, size = 256) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read error'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('image error'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width  - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+avatarInput.addEventListener('change', async () => {
+  const file = avatarInput.files && avatarInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    error3.textContent = '❌ يرجى اختيار ملف صورة';
+    avatarInput.value = '';
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    error3.textContent = '❌ الصورة كبيرة جداً (الحد 10 ميجا)';
+    avatarInput.value = '';
+    return;
+  }
+
+  error3.textContent = '';
+
+  try {
+    avatarData = await compressImage(file, 256);
+    localStorage.setItem('player_avatar', avatarData);
+    localStorage.removeItem('profile_preset_avatar');
+    await AvatarDB.put(avatarData);
+    renderAvatar();
+    avatarPickerModal.hidden = true;
+  } catch (err) {
+    error3.textContent = '❌ تعذر قراءة الصورة';
+  } finally {
+    avatarInput.value = '';
+  }
+});
+
+clearAvatarBtn.onclick = () => {
+  avatarData = '';
+  localStorage.removeItem('player_avatar');
+  localStorage.removeItem('profile_preset_avatar');
+  AvatarDB.remove().catch(() => {});
+  registerPresetGrid.querySelectorAll('.preset-avatar').forEach(img => img.classList.remove('selected'));
+  avatarInput.value = '';
+  renderAvatar();
+};
+
+/* ===== إنهاء المرحلة 3 ===== */
+document.getElementById('backToStep2').onclick = () => showStep(2);
+
+document.getElementById('finishBtn').onclick = () => {
+  if (!localStorage.getItem('player_name') || !localStorage.getItem('player_age')) {
+    error3.textContent = '❌ أكمل بيانات الاسم والعمر أولاً';
+    return;
+  }
   openQuestionsPage();
 };
 
-document.getElementById("username").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") document.getElementById("age").focus();
-});
-document.getElementById("age").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") document.getElementById("nextBtn").click();
+/* ===== اختصارات لوحة المفاتيح ===== */
+document.getElementById('username').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('toStep2').click();
 });
 
 /* 🚀 التشغيل */
-createClouds();
+showStep(1);
 </script>
 
 </body>

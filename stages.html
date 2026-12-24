@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="m_c.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="theme-color" content="#2e7d32">
 
     <style>
@@ -631,7 +634,7 @@ function playBubblePopSound() {
    ⚙️ الإعدادات
    ============================================================ */
 const CONFIG = {
-    totalStages: 28,
+    totalStages: 68,
     dividerEvery: 4,
 
     themeKey: "app_theme",
@@ -672,20 +675,18 @@ const CONFIG = {
         27: "g7_t2.html",
         28: "g7_t3.html",
         // 29: "g8_level1.html",
-        // 30: "g8_t1.html",
-        // 31: "g8_t2.html",
-        // 32: "g8_t3.html",
-        // 33: "g9_level1.html",
-        // 34: "g9_t1.html",
-        // 35: "g9_t2.html",
-        // 36: "g9_t3.html",
-        // 37: "g10_level1.html",
-        // 38: "g10_t1.html",
-        // 39: "g10_t2.html",
-        // 40: "g10_t3.html",
-        // 41: "g11_level1.html",
-        // 42: "g11_t1.html",
-        // 43: "g11_t2.html",
+      
+      29 : "g9_level1.html",
+        30: "g9_t1.html",
+        31: "g9_t2.html",
+        32: "g9_t3.html",
+        // 33: "g10_level1.html",
+        // 34: "g10_t1.html",
+        // 35: "g10_t2.html",
+        // 36: "g10_t3.html",
+        // 37: "g11_level1.html",
+        // 38: "g11_t1.html",
+        // 39: "g11_t2.html",
         // 44: "g11_t3.html",
         // 45: "g12_level1.html",
         // 46: "g12_t1.html",
@@ -935,11 +936,65 @@ function scrollToLastCompletedStage() {
 }
 
 /* ============================================================
+   🔎 اكتشاف المراحل الجديدة المضافة إلى المشروع
+   ============================================================ */
+async function discoverAdditionalStages() {
+    const suffixes = ["level1", "t1", "t2", "t3"];
+    const existingLinks = [];
+
+    for (let index = 1; index <= Object.keys(CONFIG.stageLinks).length; index++) {
+        const fileName = CONFIG.stageLinks[index];
+        if (!fileName) continue;
+
+        try {
+            const response = await fetch(fileName, { cache: "no-store" });
+            if (response.ok) existingLinks.push(fileName);
+        } catch (_) {
+            existingLinks.push(fileName);
+        }
+    }
+
+    CONFIG.stageLinks = {};
+    existingLinks.forEach((fileName, offset) => {
+        CONFIG.stageLinks[offset + 1] = fileName;
+    });
+
+    let nextIndex = existingLinks.length + 1;
+
+    for (let group = 18; group <= 30; group++) {
+        for (const suffix of suffixes) {
+            const fileName = `g${group}_${suffix}.html`;
+            try {
+                const response = await fetch(fileName, { cache: "no-store" });
+                if (!response.ok) continue;
+                CONFIG.stageLinks[nextIndex] = fileName;
+                nextIndex++;
+            } catch (_) {
+                // في التشغيل المحلي أو عند قطع الاتصال يبقى خريطة المراحل الحالية.
+            }
+        }
+    }
+
+    CONFIG.totalStages = Math.max(
+        Object.keys(CONFIG.stageLinks).length,
+        nextIndex - 1
+    );
+}
+
+/* ============================================================
    🚀 التشغيل
    ============================================================ */
-createAnimatedBackground();
-buildStages();
-scrollToLastCompletedStage();
+async function initializeStages() {
+    createAnimatedBackground();
+    buildStages();
+    scrollToLastCompletedStage();
+
+    await discoverAdditionalStages();
+    buildStages();
+    scrollToLastCompletedStage();
+}
+
+initializeStages();
 
 /* ============================================================
    🔄 إعادة الرسم عند تغيير الحجم أو الاتجاه

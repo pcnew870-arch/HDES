@@ -31,6 +31,13 @@
         <span class="listen-icon">🔊</span>
         <span class="listen-label">اسمع</span>
       </button>
+
+      <div class="hadith-info" id="hadithInfo" hidden>
+        <h2>معلومات عن الحديث</h2>
+        <p><strong>راويه من الصحابة:</strong> <span id="hadithNarrator"></span></p>
+        <p><strong>أخرجه:</strong> <span id="hadithSource"></span></p>
+        <p><strong></strong> <span id="hadithExplanation"></span></p>
+      </div>
     </div>
   </div>
 
@@ -80,7 +87,16 @@ const CONFIG = {
   lessonsStagesKey: "lessons_stages_count",
   solvedListKey:    "solved_lessons_list",
 
-  slides: [ { id: 1, image: "", text: "", audio: "", footer: "" } ]
+  slides: [
+    {
+      id: 1,
+      image: "",
+      text: "",
+      audio: "",
+      footer: "",
+      hadithInfo: { narrator: "", source: "", explanation: "" }
+    }
+  ]
 };
 </script>
 
