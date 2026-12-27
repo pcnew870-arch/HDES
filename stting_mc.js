@@ -135,23 +135,33 @@
 
     installButton.addEventListener('click', async () => {
       if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice.outcome === 'accepted') {
-          banner.remove();
-          try {
-            localStorage.setItem(installBannerKey, '1');
-          } catch (error) {}
+        try {
+          await deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice.outcome === 'accepted') {
+            banner.remove();
+            try {
+              localStorage.setItem(installBannerKey, '1');
+            } catch (error) {}
+          }
+        } catch (error) {
+          console.warn('تعذر فتح نافذة تثبيت التطبيق:', error);
         }
         return;
       }
 
       const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (isiOS) {
-        text.textContent = 'اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية».';
+        text.innerHTML =
+          '<strong>طريقة التثبيت على iPhone:</strong>' +
+          '1) اضغط زر المشاركة في Safari.<br>' +
+          '2) اختر «إضافة إلى الشاشة الرئيسية».';
       } else {
-        text.textContent = 'من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».';
+        text.innerHTML =
+          '<strong>طريقة التثبيت على هذا الجهاز:</strong>' +
+          '1) افتح قائمة المتصفح أو رمز التثبيت في شريط العنوان.<br>' +
+          '2) اختر «تثبيت التطبيق» ثم اضغط «تثبيت».';
       }
     });
 
@@ -515,3 +525,22 @@ window.addEventListener('storage', function(e) {
     window.applyAppFontSize(e.newValue || 'medium');
   }
 });
+
+/* 📦 تحميل الدروس والصور في الخلفية عند فتح أي صفحة */
+if ('serviceWorker' in navigator) {
+  function startFullPrecache() {
+    navigator.storage?.persist?.().catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=20261228', { scope: './' })
+      .then(() => navigator.serviceWorker.ready)
+      .then(registration => {
+        registration.active?.postMessage({ type: 'START_FULL_PRECACHE' });
+      })
+      .catch(error => console.warn('تعذر تهيئة تنزيل الدروس الخلفي:', error));
+  }
+
+  window.addEventListener('load', startFullPrecache);
+  window.addEventListener('online', startFullPrecache);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') startFullPrecache();
+  });
+}

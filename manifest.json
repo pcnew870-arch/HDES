@@ -1,6 +1,7 @@
 {
   "name": "حديث",
   "short_name": "حديث",
+  "id": "./index.html",
   "description": "تطبيق تعلم حديث النبي صلى الله عليه وسلم ",
   "start_url": "./index.html",
   "scope": "./",

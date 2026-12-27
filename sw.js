@@ -2,8 +2,9 @@
 // Service Worker - حديث (my-app)
 // ============================================
 
-const CACHE_NAME = 'hadeeth-app-v7';
-const ASSET_CACHE_NAME = 'hadeeth-assets-v2';
+const CACHE_NAME = 'hadeeth-app-v8';
+const ASSET_CACHE_NAME = 'hadeeth-assets-v3';
+let precacheRunning = false;
 
 const PRECACHE_ASSETS = [
   './index.html',
@@ -22,7 +23,7 @@ const PRECACHE_ASSETS = [
 ];
 
 const STAGE_PAGES = [];
-for (let group = 1; group <= 17; group++) {
+for (let group = 1; group <= 30; group++) {
   STAGE_PAGES.push(`./g${group}_level1.html`);
   STAGE_PAGES.push(`./g${group}_t1.html`);
   STAGE_PAGES.push(`./g${group}_t2.html`);
@@ -58,6 +59,18 @@ async function addIfMissing(cache, url) {
   }
 }
 
+async function cacheNetworkFile(cache, url) {
+  try {
+    const requestUrl = new URL(url, self.registration.scope).href;
+    const response = await fetch(requestUrl, { cache: 'no-store' });
+    if (!response.ok) return { url: requestUrl, status: 'failed' };
+    await cache.put(requestUrl, response.clone());
+    return { url: requestUrl, status: 'downloaded' };
+  } catch (error) {
+    return { url, status: 'failed', error };
+  }
+}
+
 // ============================================
 // 📣 إرسال التقدم للصفحات
 // ============================================
@@ -78,55 +91,77 @@ function broadcastDone(payload) {
 }
 
 async function scanAndCacheStageAssets() {
+  if (precacheRunning) return;
+  precacheRunning = true;
+
   const cache = await caches.open(ASSET_CACHE_NAME);
-  const queue = [
-    ...PRECACHE_ASSETS,
-    ...SUPPORT_ASSETS,
-    ...STAGE_PAGES,
-  ];
-  const discovered = new Set(queue);
-
-  for (const pageUrl of STAGE_PAGES) {
-    try {
-      const response = await fetch(pageUrl, { cache: 'no-store' });
-      if (!response.ok) continue;
-      const html = await response.text();
-      const references = html.match(/(?:src|href|image|audio)\s*[:=]\s*["']([^"'<>]+)["']/gi) || [];
-      references.forEach(match => {
-        const valueMatch = match.match(/["']([^"'<>]+)["']/);
-        if (!valueMatch) return;
-        let url = valueMatch[1].trim();
-        if (!url || /^(?:https?:|data:|#)/i.test(url)) return;
-        if (!url.startsWith('./') && !url.startsWith('/')) url = './' + url;
-        discovered.add(new URL(url, self.registration.scope).pathname.startsWith('/')
-          ? new URL(url, self.registration.scope).href
-          : url);
-      });
-    } catch (error) {
-      console.warn('تعذر فحص مرحلة للتخزين:', pageUrl, error);
-    }
-  }
-
-  const assetList = Array.from(discovered);
   let processed = 0;
   let downloaded = 0;
   let skipped = 0;
   let failed = 0;
-  const total = assetList.length;
 
-  for (const url of assetList) {
-    const result = await addIfMissing(cache, url);
-    processed++;
-    if (result.status === 'downloaded') downloaded++;
-    else if (result.status === 'skipped') skipped++;
-    else failed++;
-    if (processed % 5 === 0 || processed === total) {
+  try {
+    const queue = [...PRECACHE_ASSETS, ...SUPPORT_ASSETS];
+    const stagePages = STAGE_PAGES.filter(() => true);
+    const total = queue.length + stagePages.length;
+    broadcastProgress({ processed, downloaded, skipped, failed, total });
+
+    for (const url of queue) {
+      const result = await cacheNetworkFile(cache, url);
+      processed++;
+      if (result.status === 'downloaded') downloaded++;
+      else if (result.status === 'skipped') skipped++;
+      else failed++;
       broadcastProgress({ processed, downloaded, skipped, failed, total });
     }
-  }
 
-  broadcastDone({ downloaded, skipped, failed, total });
-  return { downloaded, skipped, failed, total };
+    for (const pageUrl of stagePages) {
+      const pageResponse = await fetch(pageUrl, { cache: 'no-store' });
+      if (!pageResponse.ok) {
+        processed++;
+        failed++;
+        broadcastProgress({ processed, downloaded, skipped, failed, total });
+        continue;
+      }
+
+      const html = await pageResponse.text();
+      await caches.open(CACHE_NAME).then(pageCache => pageCache.put(pageUrl, new Response(html, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      })));
+
+      processed++;
+      downloaded++;
+      broadcastProgress({ processed, downloaded, skipped, failed, total });
+
+      const refs = new Set();
+      const stringPaths = html.match(/["'][^"'<>]+["']/g) || [];
+      stringPaths.forEach(match => {
+        const raw = match.slice(1, -1).trim();
+        if (!raw) return;
+        if (/^(?:https?:|data:|#)/i.test(raw)) return;
+        if (/\.(?:png|jpe?g|webp|gif|bmp|svg|mp3|wav|m4a|ogg|css|js)$/i.test(raw)) {
+          refs.add(raw);
+        }
+      });
+
+      for (const ref of refs) {
+        let url = ref;
+        if (!url.startsWith('./') && !url.startsWith('/')) url = './' + url;
+        const assetUrl = new URL(url, self.registration.scope).href;
+        const result = await cacheNetworkFile(cache, assetUrl);
+        if (result.status === 'downloaded') downloaded++;
+        else if (result.status === 'skipped') skipped++;
+        else failed++;
+      }
+
+      await Promise.resolve();
+    }
+
+    broadcastDone({ downloaded, skipped, failed, total });
+    return { downloaded, skipped, failed, total };
+  } finally {
+    precacheRunning = false;
+  }
 }
 
 // ============================================
@@ -146,7 +181,7 @@ self.addEventListener('install', event => {
 
         await Promise.allSettled(
           PRECACHE_ASSETS.map(async url => {
-            const result = await addIfMissing(cache, url);
+            const result = await cacheNetworkFile(cache, url);
 
             processed++;
             if (result.status === 'downloaded') downloaded++;
