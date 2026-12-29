@@ -2,8 +2,8 @@
 // Service Worker - حديث (my-app)
 // ============================================
 
-const CACHE_NAME = 'hadeeth-app-v8';
-const ASSET_CACHE_NAME = 'hadeeth-assets-v3';
+const CACHE_NAME = 'hadeeth-app-v9';
+const ASSET_CACHE_NAME = 'hadeeth-assets-v4';
 let precacheRunning = false;
 
 const PRECACHE_ASSETS = [
@@ -41,6 +41,7 @@ const SUPPORT_ASSETS = [
   './test_code/t_3.js',
   './sound/buttem.mp3',
   './sound/boom.mp3',
+  './sound/ess.mp3',
 ];
 
 // ============================================

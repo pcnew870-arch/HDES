@@ -5,6 +5,7 @@
    ============================================================ */
 (function() {
   const installBannerKey = 'hadeeth_pwa_install_banner_closed';
+  const installLaterKey = 'hadeeth_pwa_install_later';
   let deferredInstallPrompt = null;
   let appInstalled = false;
 
@@ -37,9 +38,15 @@
     if (window.AndroidNotifications) return;
     if (appInstalled) return;
     if (window.matchMedia('(display-mode: standalone)').matches) return;
+    const pagePath = window.location.pathname;
+    if (pagePath !== '/'
+        && !pagePath.endsWith('/index.html')
+        && pagePath !== '/HDES'
+        && pagePath !== '/HDES/') return;
     if (document.getElementById('hadeethAppDownloadBanner')) return;
     try {
       if (localStorage.getItem(installBannerKey) === '1') return;
+      if (sessionStorage.getItem(installLaterKey) === '1') return;
     } catch (error) {
       console.warn('تعذر قراءة حالة رسالة تنزيل التطبيق:', error);
     }
@@ -50,19 +57,22 @@
       .hadeeth-app-download-banner {
         position: fixed;
         inset-inline: 12px;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        top: calc(12px + env(safe-area-inset-top, 0px));
         z-index: 12000;
         max-width: 520px;
         margin-inline: auto;
-        padding: 14px 88px 14px 14px;
+        min-height: 58px;
+        padding: 10px 122px 10px 12px;
         direction: rtl;
         border: 1px solid rgba(46,125,50,.35);
-        border-radius: 16px;
+        border-radius: 14px;
         background: #ffffff;
         color: #1b3a1f;
         box-shadow: 0 10px 34px rgba(0,0,0,.22);
         font-family: 'Segoe UI', Tahoma, sans-serif;
-        line-height: 1.7;
+        line-height: 1.45;
+        display: flex;
+        align-items: center;
       }
       html[data-theme="dark"] .hadeeth-app-download-banner {
         background: #242724;
@@ -74,22 +84,59 @@
         color: #1976d2;
         font-weight: 700;
       }
+      .hadeeth-app-download-menu,
       .hadeeth-app-download-close {
         position: absolute;
-        inset-inline-end: 8px;
-        top: 8px;
         border: 0;
         background: transparent;
         color: inherit;
         cursor: pointer;
-        font-size: 20px;
         width: 34px;
         height: 34px;
       }
+      .hadeeth-app-download-menu {
+        inset-inline-end: 8px;
+        top: 12px;
+        font-size: 20px;
+        line-height: 34px;
+        padding: 0;
+      }
+      .hadeeth-app-download-close {
+        display: none;
+      }
+      .hadeeth-app-download-options {
+        position: absolute;
+        inset-inline-end: 8px;
+        top: 48px;
+        min-width: 150px;
+        padding: 6px;
+        border: 1px solid rgba(46,125,50,.25);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      }
+      html[data-theme="dark"] .hadeeth-app-download-options {
+        background: #242724;
+        border-color: #4c6952;
+      }
+      .hadeeth-app-download-options button {
+        width: 100%;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        padding: 9px 10px;
+        text-align: right;
+        font-family: inherit;
+      }
+      .hadeeth-app-download-options button:hover {
+        background: rgba(46,125,50,.10);
+      }
       .hadeeth-app-download-link {
         position: absolute;
-        inset-inline-end: 42px;
-        bottom: 12px;
+        inset-inline-end: 46px;
+        top: 11px;
         border: 0;
         min-height: 36px;
         display: inline-flex;
@@ -104,12 +151,14 @@
       }
       @media (max-width: 480px) {
         .hadeeth-app-download-banner {
-          padding: 12px 12px 54px;
+          padding: 9px 112px 9px 8px;
+          min-height: 56px;
         }
         .hadeeth-app-download-link {
-          inset-inline: 12px;
-          bottom: 10px;
+          inset-inline-end: 42px;
+          top: 10px;
           width: auto;
+          padding-inline: 10px;
         }
       }
     `;
@@ -123,63 +172,91 @@
 
     const message = document.createElement('div');
     const title = document.createElement('strong');
-    title.textContent = 'ثبّت تطبيق حديث';
+    title.textContent = 'هل تريد إضافة الموقع إلى جهازك؟';
     const text = document.createElement('span');
-    text.textContent = 'أضفه إلى الشاشة الرئيسية وتعلّم متى تريد.';
+    text.textContent = 'أضف حديث إلى جهازك للوصول السريع.';
     message.append(title, text);
 
     const installButton = document.createElement('button');
     installButton.type = 'button';
     installButton.className = 'hadeeth-app-download-link';
-    installButton.textContent = 'تثبيت';
+    installButton.textContent = 'إضافة';
 
     installButton.addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        try {
+      installButton.disabled = true;
+      // installButton.textContent = 'جارٍ التثبيت…';
+
+      try {
+        if (typeof navigator.install === 'function') {
+          await navigator.install();
+          deferredInstallPrompt = null;
+        } else if (deferredInstallPrompt) {
           await deferredInstallPrompt.prompt();
           const choice = await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          if (choice.outcome === 'accepted') {
-            banner.remove();
-            try {
-              localStorage.setItem(installBannerKey, '1');
-            } catch (error) {}
-          }
-        } catch (error) {
-          console.warn('تعذر فتح نافذة تثبيت التطبيق:', error);
-        }
-        return;
-      }
 
-      const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (isiOS) {
-        text.innerHTML =
-          '<strong>طريقة التثبيت على iPhone:</strong>' +
-          '1) اضغط زر المشاركة في Safari.<br>' +
-          '2) اختر «إضافة إلى الشاشة الرئيسية».';
-      } else {
-        text.innerHTML =
-          '<strong>طريقة التثبيت على هذا الجهاز:</strong>' +
-          '1) افتح قائمة المتصفح أو رمز التثبيت في شريط العنوان.<br>' +
-          '2) اختر «تثبيت التطبيق» ثم اضغط «تثبيت».';
+          if (choice.outcome !== 'accepted') {
+            installButton.disabled = false;
+            installButton.textContent = 'إضافة';
+            return;
+          }
+        } else {
+          installButton.disabled = false;
+          installButton.textContent = 'إضافة';
+          return;
+        }
+
+        banner.remove();
+        try {
+          localStorage.setItem(installBannerKey, '1');
+        } catch (error) {}
+      } catch (error) {
+        console.warn('تعذر تثبيت التطبيق مباشرة:', error);
+        installButton.disabled = false;
+        installButton.textContent = 'إضافة';
       }
     });
 
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'hadeeth-app-download-close';
-    closeButton.textContent = '×';
-    closeButton.setAttribute('aria-label', 'إغلاق الرسالة');
-    closeButton.addEventListener('click', () => {
+    const menuButton = document.createElement('button');
+    menuButton.type = 'button';
+    menuButton.className = 'hadeeth-app-download-menu';
+    menuButton.textContent = '⋮';
+    menuButton.setAttribute('aria-label', 'خيارات إضافية');
+    menuButton.setAttribute('aria-expanded', 'false');
+
+    const options = document.createElement('div');
+    options.className = 'hadeeth-app-download-options';
+    options.hidden = true;
+
+    const cancelButton = document.createElement('button');
+    cancelButton.type = 'button';
+    cancelButton.textContent = 'إلغاء';
+
+    const laterButton = document.createElement('button');
+    laterButton.type = 'button';
+    laterButton.textContent = 'لاحقًا';
+
+    cancelButton.addEventListener('click', () => {
       try {
         localStorage.setItem(installBannerKey, '1');
-      } catch (error) {
-        console.warn('تعذر حفظ حالة رسالة تنزيل التطبيق:', error);
-      }
+      } catch (error) {}
       banner.remove();
     });
 
-    banner.append(message, installButton, closeButton);
+    laterButton.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem(installLaterKey, '1');
+      } catch (error) {}
+      banner.remove();
+    });
+
+    menuButton.addEventListener('click', () => {
+      options.hidden = !options.hidden;
+      menuButton.setAttribute('aria-expanded', String(!options.hidden));
+    });
+
+    options.append(cancelButton, laterButton);
+    banner.append(message, installButton, menuButton, options);
     document.body.appendChild(banner);
   }
 
@@ -530,7 +607,7 @@ window.addEventListener('storage', function(e) {
 if ('serviceWorker' in navigator) {
   function startFullPrecache() {
     navigator.storage?.persist?.().catch(() => {});
-    navigator.serviceWorker.register('./sw.js?v=20261228', { scope: './' })
+    navigator.serviceWorker.register('./sw.js?v=20261229', { scope: './' })
       .then(() => navigator.serviceWorker.ready)
       .then(registration => {
         registration.active?.postMessage({ type: 'START_FULL_PRECACHE' });
