@@ -5,7 +5,7 @@
    ============================================================ */
 (function() {
   const installBannerKey = 'hadeeth_pwa_install_banner_closed';
-  const installLaterKey = 'hadeeth_pwa_install_later';
+  const laterBannerKey = 'hadeeth_pwa_install_later_until';
   let deferredInstallPrompt = null;
   let appInstalled = false;
 
@@ -38,15 +38,11 @@
     if (window.AndroidNotifications) return;
     if (appInstalled) return;
     if (window.matchMedia('(display-mode: standalone)').matches) return;
-    const pagePath = window.location.pathname;
-    if (pagePath !== '/'
-        && !pagePath.endsWith('/index.html')
-        && pagePath !== '/HDES'
-        && pagePath !== '/HDES/') return;
     if (document.getElementById('hadeethAppDownloadBanner')) return;
     try {
       if (localStorage.getItem(installBannerKey) === '1') return;
-      if (sessionStorage.getItem(installLaterKey) === '1') return;
+      const laterUntil = Number(localStorage.getItem(laterBannerKey) || '0');
+      if (laterUntil > Date.now()) return;
     } catch (error) {
       console.warn('تعذر قراءة حالة رسالة تنزيل التطبيق:', error);
     }
@@ -61,82 +57,49 @@
         z-index: 12000;
         max-width: 520px;
         margin-inline: auto;
-        min-height: 58px;
-        padding: 10px 122px 10px 12px;
+        padding: 12px 118px 12px 12px;
         direction: rtl;
         border: 1px solid rgba(46,125,50,.35);
-        border-radius: 14px;
+        border-radius: 16px;
         background: #ffffff;
         color: #1b3a1f;
         box-shadow: 0 10px 34px rgba(0,0,0,.22);
         font-family: 'Segoe UI', Tahoma, sans-serif;
-        line-height: 1.45;
-        display: flex;
-        align-items: center;
+        line-height: 1.7;
       }
       html[data-theme="dark"] .hadeeth-app-download-banner {
         background: #242724;
         color: #edf4ef;
         border-color: #4c6952;
       }
-      .hadeeth-app-download-banner strong { display: block; margin-bottom: 3px; }
+      .hadeeth-app-download-banner strong { display: block; margin-bottom: 2px; }
       .hadeeth-app-download-banner a {
         color: #1976d2;
         font-weight: 700;
       }
-      .hadeeth-app-download-menu,
-      .hadeeth-app-download-close {
+      .hadeeth-app-download-menu {
         position: absolute;
+        inset-inline-end: 8px;
+        top: 50%;
+        transform: translateY(-50%);
         border: 0;
         background: transparent;
         color: inherit;
         cursor: pointer;
-        width: 34px;
+        font-size: 22px;
+        width: 38px;
         height: 34px;
       }
-      .hadeeth-app-download-menu {
-        inset-inline-end: 8px;
-        top: 12px;
-        font-size: 20px;
-        line-height: 34px;
-        padding: 0;
-      }
-      .hadeeth-app-download-close {
-        display: none;
-      }
-      .hadeeth-app-download-options {
+      .hadeeth-app-download-actions {
         position: absolute;
-        inset-inline-end: 8px;
-        top: 48px;
-        min-width: 150px;
-        padding: 6px;
-        border: 1px solid rgba(46,125,50,.25);
-        border-radius: 10px;
-        background: #fff;
-        box-shadow: 0 8px 24px rgba(0,0,0,.18);
-      }
-      html[data-theme="dark"] .hadeeth-app-download-options {
-        background: #242724;
-        border-color: #4c6952;
-      }
-      .hadeeth-app-download-options button {
-        width: 100%;
-        border: 0;
-        border-radius: 7px;
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
-        padding: 9px 10px;
-        text-align: right;
-        font-family: inherit;
-      }
-      .hadeeth-app-download-options button:hover {
-        background: rgba(46,125,50,.10);
+        inset-inline-end: 48px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
       .hadeeth-app-download-link {
-        position: absolute;
-        inset-inline-end: 46px;
-        top: 11px;
         border: 0;
         min-height: 36px;
         display: inline-flex;
@@ -149,16 +112,60 @@
         text-decoration: none;
         box-sizing: border-box;
       }
+      .hadeeth-app-download-menu-list {
+        position: absolute;
+        inset-inline-end: 8px;
+        top: calc(100% - 4px);
+        min-width: 150px;
+        display: none;
+        overflow: hidden;
+        border: 1px solid rgba(46,125,50,.25);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(0,0,0,.16);
+        z-index: 12001;
+      }
+      html[data-theme="dark"] .hadeeth-app-download-menu-list {
+        background: #242724;
+        border-color: #4c6952;
+      }
+      .hadeeth-app-download-menu-list.show {
+        display: block;
+      }
+      .hadeeth-app-download-menu-list button {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        padding: 9px 12px;
+        text-align: start;
+      }
+      .hadeeth-app-download-menu-list button:hover {
+        background: rgba(46,125,50,.10);
+      }
+      .hadeeth-app-download-index {
+        max-width: 460px;
+        padding: 8px 118px 8px 10px;
+        line-height: 1.35;
+      }
+      .hadeeth-app-download-index strong {
+        display: inline;
+        margin: 0;
+      }
+      .hadeeth-app-download-index .hadeeth-app-download-actions {
+        gap: 4px;
+      }
+      .hadeeth-app-download-index .hadeeth-app-download-link {
+        min-height: 34px;
+        padding: 6px 10px;
+      }
       @media (max-width: 480px) {
         .hadeeth-app-download-banner {
-          padding: 9px 112px 9px 8px;
-          min-height: 56px;
+          padding-inline-end: 112px;
         }
-        .hadeeth-app-download-link {
-          inset-inline-end: 42px;
-          top: 10px;
-          width: auto;
-          padding-inline: 10px;
+        .hadeeth-app-download-banner:not(.hadeeth-app-download-index) {
+          max-width: calc(100vw - 24px);
         }
       }
     `;
@@ -167,15 +174,16 @@
     const banner = document.createElement('aside');
     banner.id = 'hadeethAppDownloadBanner';
     banner.className = 'hadeeth-app-download-banner';
+    const isIndexPage = /(?:^|\/)index\.html(?:[#?].*)?$/.test(location.pathname)
+      || /\/?$/.test(location.pathname);
+    if (isIndexPage) banner.classList.add('hadeeth-app-download-index');
     banner.setAttribute('role', 'complementary');
-    banner.setAttribute('aria-label', 'تنزيل تطبيق حديث');
+    banner.setAttribute('aria-label', 'إضافة موقع حديث إلى الشاشة');
 
     const message = document.createElement('div');
     const title = document.createElement('strong');
-    title.textContent = 'هل تريد إضافة الموقع إلى جهازك؟';
-    const text = document.createElement('span');
-    text.textContent = 'أضف حديث إلى جهازك للوصول السريع.';
-    message.append(title, text);
+    title.textContent = 'هل تريد إضافة الموقع إلى الشاشة؟';
+    message.append(title);
 
     const installButton = document.createElement('button');
     installButton.type = 'button';
@@ -184,7 +192,7 @@
 
     installButton.addEventListener('click', async () => {
       installButton.disabled = true;
-      // installButton.textContent = 'جارٍ التثبيت…';
+      installButton.textContent = 'جارٍ الإضافة…';
 
       try {
         if (typeof navigator.install === 'function') {
@@ -217,46 +225,58 @@
       }
     });
 
+    const actions = document.createElement('div');
+    actions.className = 'hadeeth-app-download-actions';
+    actions.appendChild(installButton);
+
     const menuButton = document.createElement('button');
     menuButton.type = 'button';
     menuButton.className = 'hadeeth-app-download-menu';
-    menuButton.textContent = '⋮';
-    menuButton.setAttribute('aria-label', 'خيارات إضافية');
+    menuButton.textContent = '⋯';
+    menuButton.setAttribute('aria-label', 'خيارات الإضافة');
     menuButton.setAttribute('aria-expanded', 'false');
 
-    const options = document.createElement('div');
-    options.className = 'hadeeth-app-download-options';
-    options.hidden = true;
+    const menu = document.createElement('div');
+    menu.className = 'hadeeth-app-download-menu-list';
 
     const cancelButton = document.createElement('button');
     cancelButton.type = 'button';
     cancelButton.textContent = 'إلغاء';
+    cancelButton.addEventListener('click', () => {
+      try {
+        localStorage.setItem(installBannerKey, '1');
+      } catch (error) {
+        console.warn('تعذر حفظ حالة رسالة تنزيل التطبيق:', error);
+      }
+      banner.remove();
+    });
 
     const laterButton = document.createElement('button');
     laterButton.type = 'button';
     laterButton.textContent = 'لاحقًا';
-
-    cancelButton.addEventListener('click', () => {
-      try {
-        localStorage.setItem(installBannerKey, '1');
-      } catch (error) {}
-      banner.remove();
-    });
-
     laterButton.addEventListener('click', () => {
       try {
-        sessionStorage.setItem(installLaterKey, '1');
-      } catch (error) {}
+        localStorage.setItem(laterBannerKey, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+      } catch (error) {
+        console.warn('تعذر حفظ تأجيل رسالة الإضافة:', error);
+      }
       banner.remove();
     });
 
-    menuButton.addEventListener('click', () => {
-      options.hidden = !options.hidden;
-      menuButton.setAttribute('aria-expanded', String(!options.hidden));
+    menu.append(cancelButton, laterButton);
+    menuButton.addEventListener('click', event => {
+      event.stopPropagation();
+      const open = menu.classList.toggle('show');
+      menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', event => {
+      if (!banner.contains(event.target)) {
+        menu.classList.remove('show');
+        menuButton.setAttribute('aria-expanded', 'false');
+      }
     });
 
-    options.append(cancelButton, laterButton);
-    banner.append(message, installButton, menuButton, options);
+    banner.append(message, actions, menuButton, menu);
     document.body.appendChild(banner);
   }
 

@@ -24,6 +24,10 @@ const textBox = document.querySelector('.text-box');
 const contentWrapper = document.querySelector('.content-wrapper');
 let speechUtterance = null;
 
+/* 🎉 عنصر صوت الاحتفال */
+let winAudio = null;
+const winSoundUrl = new URL('../sound/ess.mp3', document.currentScript.src).href;
+
 const totalPages = CONFIG.slides.length;
 
 /* 🔑 مفتاح localStorage لحفظ رقم الصفحة */
@@ -441,6 +445,36 @@ function enterStage4() {
    🎉 تشغيل تأثير الفوز
    ============================================================ */
 
+function playWinSound() {
+  try {
+    // أنشئ عنصر الصوت مرة واحدة فقط
+    if (!winAudio) {
+      winAudio = new Audio(CONFIG.winSound || winSoundUrl);
+      winAudio.preload = 'auto';
+    }
+    winAudio.currentTime = 0;
+    winAudio.volume = (typeof CONFIG.winSoundVolume === 'number')
+      ? Math.max(0, Math.min(1, CONFIG.winSoundVolume))
+      : 0.9;
+
+    const p = winAudio.play();
+    if (p && p.catch) {
+      p.catch((err) => console.warn('⚠️ تعذر تشغيل صوت الاحتفال:', err));
+    }
+  } catch (err) {
+    console.warn('⚠️ خطأ في صوت الاحتفال:', err);
+  }
+}
+
+function stopWinSound() {
+  if (winAudio) {
+    try {
+      winAudio.pause();
+      winAudio.currentTime = 0;
+    } catch (_) {}
+  }
+}
+
 function showWinCelebration(callback) {
   const winTextEl = winOverlay.querySelector('.win-text');
   winTextEl.textContent = CONFIG.winText;
@@ -448,8 +482,13 @@ function showWinCelebration(callback) {
   createConfetti(winOverlay);
   winOverlay.classList.add('show');
 
+  // 🔊 شغّل صوت الاحتفال
+  playWinSound();
+
   setTimeout(() => {
     winOverlay.classList.remove('show');
+    // 🛑 أوقف الصوت عند إغلاق الطبقة
+    stopWinSound();
     if (typeof callback === 'function') callback();
   }, CONFIG.winDuration);
 }
@@ -525,6 +564,7 @@ document.getElementById('exitBtn').onclick = () => {
     slideAudio.currentTime = 0;
   } catch(_) {}
   stopRepeat();
+  stopWinSound();
 
   try {
     localStorage.removeItem(PAGE_KEY);
