@@ -210,7 +210,7 @@ body {
   display: grid;
   grid-template-columns: repeat(var(--letters-cols), var(--letter-size));
   grid-template-rows: repeat(var(--letters-rows), var(--letter-size));
-  grid-auto-rows: var(--letter-size);   /* ✅ صفوف تلقائية بنفس الحجم */
+  grid-auto-rows: var(--letter-size);
   gap: var(--letters-gap);
   justify-content: center;
   align-content: start;
@@ -242,7 +242,6 @@ body {
   pointer-events: none;
 }
 
-/* ✅ الحرف المستخدم (بعد تكوين كلمة صحيحة) — مظلل ولا يمكن التمرير عليه */
 .letter.used {
   background: #5a605c;
   color: #9aa59f;
@@ -324,17 +323,62 @@ body {
   transition: opacity 0.2s;
 }
 
-.result-msg {
-  text-align: center;
-  font-size: 16px;
-  font-weight: 700;
-  margin-top: 16px;
-  min-height: 24px;
-  color: var(--item-bg);
-}
-.result-msg.error { color: #c62828; }
-.result-msg.info  { color: #1565c0; }
+/* ✅ لم نعد نستخدم النص السفلي — أخفيناه */
+.result-msg { display: none; }
 
+/* ============================================================
+   🎯 مربعات الرسائل العائمة (Toasts) — فوق كل العناصر
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  top: calc(var(--frame-height) + 14px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 10000;          /* فوق كل شيء بما في ذلك شاشة الفوز */
+  pointer-events: none;
+  padding: 0 16px;
+}
+
+.toast {
+  min-width: 220px;
+  max-width: min(520px, 92vw);
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  color: #fff;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.20);
+  border: 2px solid rgba(255,255,255,0.25);
+  animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+
+.toast.success { background: linear-gradient(135deg, #2e7d32, #43a047); }
+.toast.error   { background: linear-gradient(135deg, #b71c1c, #e53935); }
+.toast.info    { background: linear-gradient(135deg, #0d47a1, #1e88e5); }
+
+.toast.hide {
+  animation: toastOut 0.35s ease forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-22px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0)     scale(1); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0)     scale(1); }
+  to   { opacity: 0; transform: translateY(-22px) scale(0.9); }
+}
+
+/* الوضع الليلي */
 html[data-theme="dark"] {
   --item-bg: #256040;
   --label-color: #e5f1e8;
@@ -377,8 +421,6 @@ html[data-theme="dark"] .drop-slot.filled {
 }
 
 html[data-theme="dark"] .divider { background: #626862; }
-html[data-theme="dark"] .result-msg.error { color: #ff8a80; }
-html[data-theme="dark"] .result-msg.info { color: #9ecbff; }
 
 html[data-theme="dark"] .letter.used {
   background: #3c4440;
@@ -517,6 +559,8 @@ html[data-theme="dark"] .connect-hint .hint-close {
 
   .connect-hint { font-size: 13px; padding: 10px 12px; gap: 8px; }
   .connect-hint .hint-icon { font-size: 18px; }
+
+  .toast { font-size: 14px; padding: 12px 16px; min-width: 180px; }
 }
 </style>
 </head>
@@ -526,6 +570,9 @@ html[data-theme="dark"] .connect-hint .hint-close {
   <div class="lesson-name" id="lessonName">—</div>
   <button class="exit-btn" id="exitBtn">&gt;</button>
 </div>
+
+<!-- ✅ حاوية الرسائل العائمة — فوق كل العناصر -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
 <div class="page-wrapper">
   <div class="content-wrapper">
@@ -553,6 +600,7 @@ html[data-theme="dark"] .connect-hint .hint-close {
       <div class="trail-dot" id="trailDot" style="opacity:0;"></div>
     </div>
 
+    <!-- النص السفلي القديم — مخفي الآن، الرسائل تظهر في المربعات العائمة -->
     <div class="result-msg" id="resultMsg"></div>
   </div>
 </div>
@@ -599,21 +647,44 @@ const CONFIG = {
 };
 
 (function() {
-  const storyBox    = document.getElementById('storyBox');
-  const lettersPool = document.getElementById('lettersPool');
-  const buildBox    = document.getElementById('buildBox');
-  const buildClear  = document.getElementById('buildClear');
-  const resultMsg   = document.getElementById('resultMsg');
-  const exitBtn     = document.getElementById('exitBtn');
-  const lessonName  = document.getElementById('lessonName');
-  const winOverlay  = document.getElementById('winOverlay');
-  const clickSound  = document.getElementById('clickSound');
-  const threadsSvg  = document.getElementById('threadsSvg');
-  const trailDot    = document.getElementById('trailDot');
-  const connectHint = document.getElementById('connectHint');
-  const hintClose   = document.getElementById('hintClose');
+  const storyBox       = document.getElementById('storyBox');
+  const lettersPool    = document.getElementById('lettersPool');
+  const buildBox       = document.getElementById('buildBox');
+  const buildClear     = document.getElementById('buildClear');
+  const resultMsg      = document.getElementById('resultMsg');
+  const exitBtn        = document.getElementById('exitBtn');
+  const lessonName     = document.getElementById('lessonName');
+  const winOverlay     = document.getElementById('winOverlay');
+  const clickSound     = document.getElementById('clickSound');
+  const threadsSvg     = document.getElementById('threadsSvg');
+  const trailDot       = document.getElementById('trailDot');
+  const connectHint    = document.getElementById('connectHint');
+  const hintClose      = document.getElementById('hintClose');
+  const toastContainer = document.getElementById('toastContainer');
 
   if (lessonName) lessonName.textContent = CONFIG.id;
+
+  // ============================================================
+  // ✅ نظام الرسائل العائمة (Toasts) — فوق كل العناصر
+  // ============================================================
+  function showToast(message, type = 'info', duration = 1800) {
+    if (!message || !toastContainer) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+
+    // إزالة تلقائية
+    setTimeout(() => {
+      toast.classList.add('hide');
+      setTimeout(() => toast.remove(), 350);
+    }, duration);
+
+    // حد أقصى 3 رسائل معاً
+    while (toastContainer.children.length > 3) {
+      toastContainer.firstElementChild.remove();
+    }
+  }
 
   // ===== تنبيه تمرين التوصيل (إغلاق يُحفظ) =====
   if (connectHint && hintClose) {
@@ -632,7 +703,6 @@ const CONFIG = {
   let solvedSlots  = new Set();
   let charMap      = {};
 
-  // ✅ الحروف التي تم استخدامها في كلمات صحيحة — لا يمكن اختيارها مرة أخرى
   const usedLetters = new Set();
 
   let chain = [];
@@ -644,7 +714,6 @@ const CONFIG = {
 
   let gridPos = {};
 
-  // ✅ خلط مصفوفة (Fisher–Yates)
   function shuffleArray(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -675,10 +744,6 @@ const CONFIG = {
     });
   }
 
-  // ============================================================
-  // ✅ توزيع الحروف: كل كلمة تُوضع ككتلة متصلة أفقياً (متجاورة)
-  //    مع عشوائية في: ترتيب الكلمات، موضع البداية، أماكن الزوائد
-  // ============================================================
   function renderLetters() {
     lettersPool.querySelectorAll('.letter').forEach(el => el.remove());
     poolLetters = [];
@@ -690,17 +755,14 @@ const CONFIG = {
       getComputedStyle(document.documentElement).getPropertyValue('--letters-cols')
     ) || 10;
 
-    // 1) تجميع حروف كل كلمة في كتلة مستقلة
     const wordGroups = CONFIG.slots.map(slot =>
       [...slot.word].map(ch => ({ ch }))
     );
     const extras = CONFIG.extraLetters.map(ch => ({ ch }));
 
-    // 2) خلط ترتيب الكلمات والزوائد
     shuffleArray(wordGroups);
     shuffleArray(extras);
 
-    // 3) شبكة ثنائية الأبعاد: grid[r][c] = { ch } | null
     const grid = [];
     function getRow(r) {
       while (grid.length <= r) grid.push(new Array(COLS).fill(null));
@@ -719,16 +781,13 @@ const CONFIG = {
       return starts;
     }
 
-    // 4) توزيع الكلمات أولاً — كل كلمة ككتلة متجاورة في صف واحد
     wordGroups.forEach(word => {
       const len = word.length;
       let placed = false;
 
-      // جرّب الصفوف الموجودة
       for (let r = 0; r < grid.length; r++) {
         const starts = findValidStarts(grid[r], len);
         if (starts.length > 0) {
-          // ✅ اختيار موضع بداية عشوائي من المواضع الصالحة
           const s = starts[Math.floor(Math.random() * starts.length)];
           for (let i = 0; i < len; i++) grid[r][s + i] = word[i];
           placed = true;
@@ -736,15 +795,12 @@ const CONFIG = {
         }
       }
 
-      // إن لم توجد مساحة → صف جديد
       if (!placed) {
         const row = getRow(grid.length);
-        // ✅ أحياناً نبدأ من العمود 0 مباشرة
         for (let i = 0; i < len; i++) row[i] = word[i];
       }
     });
 
-    // 5) ملء الخلايا الفارغة بالحروف الزائدة
     let extraIdx = 0;
     for (let r = 0; r < grid.length && extraIdx < extras.length; r++) {
       for (let c = 0; c < COLS && extraIdx < extras.length; c++) {
@@ -760,8 +816,6 @@ const CONFIG = {
       }
     }
 
-    // 6) رسم الحروف بمواضع صريحة (gridRow / gridColumn)
-    //    في RTL: العمود 1 هو الأيمن، لذا c=0 → gridColumn=1
     let uid = 0;
     for (let r = 0; r < grid.length; r++) {
       for (let c = 0; c < COLS; c++) {
@@ -888,7 +942,12 @@ const CONFIG = {
 
   function checkWordOnRelease() {
     const word = getChainWord();
-    if (!word) return;
+
+    // ✅ رسالة noWordMsg — عند رفع الإصبع بدون تكوين كلمة
+    if (!word) {
+      showToast(CONFIG.noWordMsg, 'info', 1200);
+      return;
+    }
 
     const matchedSlot = CONFIG.slots.find(s =>
       !solvedSlots.has(s.id) && s.word === word
@@ -912,20 +971,14 @@ const CONFIG = {
       solvedSlots.add(matchedSlot.id);
 
       buildBox.classList.add('ok');
-      resultMsg.textContent = CONFIG.wordCorrect;
-      resultMsg.classList.remove('error');
-      resultMsg.classList.add('info');
-      setTimeout(() => {
-        resultMsg.textContent = '';
-        resultMsg.classList.remove('info');
-      }, 1500);
+      showToast(CONFIG.wordCorrect, 'success', 1600);
 
       playSound();
       clearSelectionNow();
 
       if (solvedSlots.size === CONFIG.slots.length) {
         setTimeout(() => {
-          resultMsg.textContent = CONFIG.successMessage;
+          showToast(CONFIG.successMessage, 'success', 2600);
           saveProgress();
           if (typeof window.notifyNewAchievements === 'function') window.notifyNewAchievements();
           showWinOverlay();
@@ -937,27 +990,18 @@ const CONFIG = {
         }, 700);
       }
     } else {
-      resultMsg.textContent = CONFIG.wordWrong;
-      resultMsg.classList.add('error');
-      resultMsg.classList.remove('info');
+      showToast(CONFIG.wordWrong, 'error', 1600);
 
       buildBox.style.animation = 'rejectShake 0.4s ease';
       setTimeout(() => { buildBox.style.animation = ''; }, 450);
 
       clearSelectionNow();
-
-      setTimeout(() => {
-        resultMsg.textContent = '';
-        resultMsg.classList.remove('error');
-      }, 1200);
     }
   }
 
   function clearAll() {
     if (chain.length === 0) return;
     clearSelectionNow();
-    resultMsg.textContent = '';
-    resultMsg.classList.remove('error', 'info');
     playSound();
   }
 
@@ -1022,13 +1066,12 @@ const CONFIG = {
     if (!areNeighbors(lastId, id)) {
       letterEl.classList.add('reject');
       setTimeout(() => letterEl.classList.remove('reject'), 400);
-      resultMsg.textContent = CONFIG.tooFarMsg;
-      resultMsg.classList.add('error');
+
+      // ✅ رسالة tooFarMsg في مربع عائم
+      showToast(CONFIG.tooFarMsg, 'error', 1500);
+
       clearTimeout(trailTimer);
-      trailTimer = setTimeout(() => {
-        resultMsg.textContent = '';
-        resultMsg.classList.remove('error');
-      }, 1200);
+      trailTimer = setTimeout(() => {}, 1200);
       lastPaintedId = id;
       return;
     }
